@@ -1,4 +1,4 @@
-import { sheet, define } from './brush.js';
+import { sheet, define, colourOf } from './brush.js';
 
 /**
  * <art-swatch> — a paint chip that documents one colour token.
@@ -89,17 +89,15 @@ class ArtSwatch extends HTMLElement {
     const mq = matchMedia('(prefers-color-scheme: dark)');
     const re = () => requestAnimationFrame(() => this.measure());
     mq.addEventListener('change', re);
-    document.addEventListener('gesso:themechange', re);
-    this.#off = [() => mq.removeEventListener('change', re), () => document.removeEventListener('gesso:themechange', re)];
+    const events = ['gesso:themechange', 'gesso:schemechange'];
+    events.forEach((e) => document.addEventListener(e, re));
+    this.#off = [() => mq.removeEventListener('change', re), () => events.forEach((e) => document.removeEventListener(e, re))];
   }
   disconnectedCallback() { this.#off.forEach((f) => f()); }
 
   measure() {
-    const cs = getComputedStyle(this);
-    const token = this.getAttribute('token');
-    const c = rgbOf(cs.getPropertyValue(token).trim());
-    const surface = rgbOf(cs.getPropertyValue('--surface').trim());
-    const ink = rgbOf(cs.getPropertyValue('--ink').trim());
+    // colourOf, not the token's own value: after dark that is light-dark(…), which a canvas can't read
+    const [c, surface, ink] = [this.getAttribute('token'), '--surface', '--ink'].map((token) => rgbOf(colourOf(this, token)));
     const onSurface = contrast(c, surface), withInk = contrast(c, ink);
     this.shadowRoot.querySelector('.hex').textContent = hex(c);
     this.shadowRoot.querySelector('.ratios').innerHTML =

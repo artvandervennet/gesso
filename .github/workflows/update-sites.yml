@@ -2,10 +2,11 @@
 #
 # Pushing a tag (v1.5.0, say) sets that tag in each site's package.json and lockfile and
 # pushes it to main. The portfolio and OdyFeed are deployed by their Raspberry Pi within a
-# minute, the artui docs by Vercel. All three mains want a pull request; the push gets past
-# that as the repos' admin.
+# minute, the artui docs by Vercel. Pakske only deploys its releases, so there the new Gesso
+# waits on main for the next deploy/release.sh. The mains of the first three want a pull
+# request; the push gets past that as the repos' admin.
 #
-# It needs SITES_TOKEN: a fine-grained personal access token for those three repos with
+# It needs SITES_TOKEN: a fine-grained personal access token for those four repos with
 # Contents set to read and write. Run it by hand (Actions → Update the
 # sites → Run workflow) to put an older tag on the sites again.
 
@@ -42,6 +43,9 @@ jobs:
           - repo: artvandervennet/artui
             package: apps/docs
             scope: '(docs)'
+          - repo: artvandervennet/pakske
+            package: .
+            scope: ''
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:

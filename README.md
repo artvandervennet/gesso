@@ -169,7 +169,19 @@ Every theme file carries a dark scheme. A page is light unless `<html>` asks:
 <script>try { const s = localStorage.getItem('gesso-scheme'); if (s) document.documentElement.dataset.scheme = s; } catch {}</script>
 ```
 
+A page that follows the system (`data-scheme="auto"`) also says so in a `<meta>` tag, so the canvas, the scrollbars and the form controls are in the visitor's scheme before any CSS has arrived. The script goes after the tag and keeps it in step with a remembered choice:
+
+```html
+<meta name="color-scheme" content="light dark">
+<script>try { const s = localStorage.getItem('gesso-scheme'); if (s) { document.documentElement.dataset.scheme = s; document.querySelector('meta[name="color-scheme"]').content = s === 'auto' ? 'light dark' : s; } } catch {}</script>
+```
+
 The deep paint is the brand in both schemes, so the header and hero look the same day and night.
+
+A colour that changes after dark is one value, `light-dark(light, dark)`, and the page's `color-scheme` picks which of the two it is. Two things follow from that:
+
+- **Older browsers stay light.** `light-dark()` needs Chrome 123, Firefox 120 or Safari 17.5. The theme file gives the light colours first and the `light-dark()` ones inside `@supports`, so a browser without it shows the light scheme, whatever `<html>` asks.
+- **A script can't read such a token as a colour.** `getComputedStyle(el).getPropertyValue('--ink')` gives the whole `light-dark(…)`, which a canvas won't paint with. Ask for the colour the element really has: `import { colourOf } from '@vandervennet/gesso/components/brush.js'`, then `ctx.fillStyle = colourOf(canvas, '--ink')`. In CSS nothing changes: `var(--ink)` works everywhere a colour does, inside `color-mix()` and gradients too.
 
 ### In an app
 
@@ -310,7 +322,7 @@ npm run signature   # Kristi's outlines for the name and the year → components
 | `<art-drip>` | Wet edge with drips, for the hero. `pigment`, `seed`, `count`, `height`, `run` (all drips run once, together), `stagger` (each drip waits a few seconds, then runs on its own), `flush` (no band of paint above the drips). The hero uses `stagger flush`. `--art-drip-wet` is the colour of a wet edge under the drips; `.band-drip` sets it. |
 | `<art-splatter>` | Paint splatter for empty states and 404s. `pigment`, `seed`, `size`. |
 
-`components/brush.js` is the shared, seeded paint engine (strokes, bristles, splatter, drips, rough-edge filter).
+`components/brush.js` is the shared, seeded paint engine (strokes, bristles, splatter, drips, rough-edge filter). It also has `colourOf(el, token)`: the colour a token has on an element, for a canvas or a sum in a script.
 
 ### Accessibility notes
 
