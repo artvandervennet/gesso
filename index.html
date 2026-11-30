@@ -143,6 +143,8 @@
           </table>
         </div>
         <p style="margin-block-start:var(--space-4)">The switch in this page's header is <code>&lt;art-scheme&gt;</code>. Try it.</p>
+        <p>A colour that changes after dark is one value, <code>light-dark(light, dark)</code>, and the page's <code>color-scheme</code> picks which of the two it is. That needs Chrome 123, Firefox 120 or Safari 17.5. An older browser gets the light colours, which come first in the theme file, and stays light whatever <code>&lt;html&gt;</code> asks.</p>
+        <p>In CSS, <code>var(--ink)</code> works wherever a colour does. A script that reads the token gets the whole <code>light-dark(…)</code>, which a canvas won't paint with. Ask for the colour the element really has: <code>colourOf(canvas, '--ink')</code>, from <code>components/brush.js</code>.</p>
 
         <h3>Making a theme</h3>
         <p>Add a recipe to <code>tokens/themes.json</code> and run the build. The generator mixes the shades and the eight paints, then darkens or lightens anything that would fail contrast until every pairing passes AA.</p>

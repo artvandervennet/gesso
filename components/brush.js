@@ -32,6 +32,22 @@ export function paint(name, fallback = 'stroke') {
   return `var(--pigment-${n})`;
 }
 
+/**
+ * The colour a token has on an element, as the browser works it out there: "rgb(…)" or "oklch(…)".
+ * A token that changes after dark holds light-dark(light, dark), which a canvas can't paint with
+ * and a script can't do sums on. This gives the one colour the element's scheme picks.
+ *
+ *   ctx.fillStyle = colourOf(canvas, '--pigment-partner');
+ */
+export function colourOf(el, token) {
+  const probe = document.createElement('span');
+  probe.style.cssText = `display: none; color: var(${token})`;
+  (el.shadowRoot || el).append(probe);
+  const colour = getComputedStyle(probe).color;
+  probe.remove();
+  return colour;
+}
+
 export const PIGMENTS = ['brand', 'partner', 'complement'];
 /** Colours for lanes, chips and dabs on the page. Each comes with a name, never colour alone. */
 export const ON_WALL = ['brand', 'complement', 'partner', 'neutral-500'];

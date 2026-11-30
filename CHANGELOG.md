@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.10.0 — 2026-11-30
+
+- The dark scheme is written with `light-dark()`. A colour that changes after dark is one value, `light-dark(light, dark)`, and the page's `color-scheme` picks which of the two it is. The theme files used to carry every dark colour twice, once for `data-scheme="dark"` and once for `data-scheme="auto"` in a media query. What you put on `<html>` is the same as before, and so is every colour, in every paint of every theme.
+- A browser without `light-dark()` (before Chrome 123, Firefox 120 and Safari 17.5) shows the light scheme, whatever `<html>` asks. It used to get the dark one. The light colours come first in the theme file, and the `light-dark()` ones stand inside `@supports`: a second line in the same rule would not be a fallback for a custom property, which keeps any value it is given.
+- A script that reads a colour token now gets the `light-dark(…)` itself, and a canvas won't paint with that. New `colourOf(el, token)` in `components/brush.js` gives the colour the token has on an element: `ctx.fillStyle = colourOf(canvas, '--pigment-partner')`. CSS needs no change: `var(--ink)` works wherever a colour does.
+- `art-swatch` shows the right hex and contrast after `<art-scheme>` switches the scheme. It only measured again when the theme or the visitor's system changed.
+- A project with its own theme gets all this when it runs `gesso-theme` again. A theme file made by an older Gesso keeps working as it is.
+- The README says how a page that follows the system tells the browser so before any CSS arrives: `<meta name="color-scheme" content="light dark">`, kept in step with a remembered choice by the script in `<head>`.
+- Pakske gets each new release too: it is the fourth site in the "Update the sites" workflow.
+
 ## 1.9.0 — 2026-11-19
 
 - New `.footer-note` in `layout.css`: one sentence in the footer, small and muted, on a line of its own above the rest of the footer's row. Every site uses it to say where to report a fault or ask for something: `<p class="footer-note">Something not quite right, or something missing? <a href="https://github.com/you/your-site/issues/new/choose">Open an issue on GitHub</a>.</p>`. The link goes to the site's own repo; at `/issues/new/choose` GitHub asks whether it is a bug or a feature when the repo has forms for them, and opens an empty issue when it has none. The class sets its own size and colour, so it looks the same in a footer that is laid out another way.
