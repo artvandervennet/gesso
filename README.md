@@ -248,12 +248,16 @@ Bump the tag in the project's `package.json` (`github:artvandervennet/gesso#v1.1
 
 ### Releasing a new version (in this repo)
 
+Releases are made with [Changesets](https://changesets.dev). A change that belongs in the changelog comes with a changeset:
+
 ```sh
 npm run build                      # tokens, theme files, contrast check, design kit
-git commit -am "…"
-npm version minor                  # bumps package.json and creates the tag
-git push --follow-tags
+npx changeset                      # patch, minor or major, and what the changelog should say
+git add -A && git commit -m "…"
+git push
 ```
+
+While `main` has changesets, the Release workflow (`.github/workflows/release.yml`) keeps a pull request named "Version Packages" open. It sets the next version in `package.json` and in this README, moves the changesets' words into `CHANGELOG.md` and deletes the files. Merging that pull request is the release: the workflow tags the merge `vMAJOR.MINOR.PATCH`, makes a release page on GitHub and starts "Update the sites", which puts the new tag on the sites that use Gesso.
 
 The built CSS is committed, so projects never need to build Gesso themselves.
 

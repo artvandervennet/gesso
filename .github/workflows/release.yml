@@ -1,0 +1,64 @@
+# Releases, made with Changesets (https://changesets.dev).
+#
+# A change that belongs in the changelog comes with a changeset: `npx changeset` asks whether it
+# is a patch, a minor or a major change and for the words about it, and writes that to a file
+# in .changeset/. While main has such files, this workflow keeps a pull request named
+# "Version Packages" open. It sets the next version in package.json and in the README, moves
+# the words into CHANGELOG.md and deletes the files.
+#
+# Merging that pull request is the release: this workflow then tags the merge
+# vMAJOR.MINOR.PATCH, makes a release page on GitHub with the new part of the changelog, and
+# starts "Update the sites", which puts the tag on the sites that use Gesso. A push to main
+# without changesets, and with the version in package.json tagged already, does nothing.
+#
+# The repository has to let Actions open pull requests: Settings → Actions → General →
+# "Allow GitHub Actions to create and approve pull requests".
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+# one run at a time: two pushes close together would both write the pull request
+concurrency: release
+
+permissions:
+  contents: write # the pull request's branch, the tag and the release page
+  pull-requests: write # the "Version Packages" pull request
+  actions: write # starts "Update the sites"
+
+jobs:
+  release:
+    name: Version pull request or release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # the whole history: the changelog names the commit that added each changeset
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      # Gesso is installed from git and never goes to npm, so the release is the tag alone:
+      # `changeset git-tag` makes it, and only when the version in package.json has none yet.
+      - uses: changesets/action@v2.1.2
+        id: changesets
+        with:
+          version-script: npm run version-packages
+          publish-script: npx changeset git-tag
+
+      # A tag that a workflow pushes starts no other workflow, so this one starts it itself.
+      - name: Put the new release on the sites
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ fromJSON(steps.changesets.outputs.published-packages)[0].version }}
+        run: gh workflow run update-sites.yml --ref main --field tag="v$VERSION"

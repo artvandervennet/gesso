@@ -57,7 +57,9 @@
     "check": "node scripts/check-contrast.mjs",
     "kit": "node scripts/export-design-kit.mjs",
     "signature": "node scripts/build-signature.mjs",
-    "docs": "python3 -m http.server 8080"
+    "docs": "python3 -m http.server 8080",
+    "changeset": "changeset",
+    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts && node scripts/readme-version.mjs"
   },
   "keywords": [
     "design-system",
@@ -65,5 +67,8 @@
     "design-tokens",
     "themes",
     "custom-elements"
-  ]
+  ],
+  "devDependencies": {
+    "@changesets/cli": "^3.1.0"
+  }
 }
