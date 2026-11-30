@@ -1,10 +1,11 @@
 # Put each new Gesso release on the sites that use it.
 #
-# Pushing a tag (v1.5.0, say) sets that tag in each site's package.json and lockfile and
-# pushes it to main. The portfolio and OdyFeed are deployed by their Raspberry Pi within a
-# minute, the artui docs by Vercel. Pakske only deploys its releases, so there the new Gesso
-# waits on main for the next deploy/release.sh. The mains of the first three want a pull
-# request; the push gets past that as the repos' admin.
+# The Release workflow starts this one when it has tagged a release (v1.5.0, say); a tag
+# pushed by hand starts it too. It sets that tag in each site's package.json and lockfile and
+# pushes it to main. The artui docs are deployed by Vercel right away. The portfolio, OdyFeed
+# and Pakske only deploy their own releases, so there the new Gesso waits on main for the
+# site's next release. The mains of the first three want a pull request; the push gets past
+# that as the repos' admin.
 #
 # It needs SITES_TOKEN: a fine-grained personal access token for those four repos with
 # Contents set to read and write. Run it by hand (Actions → Update the
