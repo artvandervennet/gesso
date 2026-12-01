@@ -416,10 +416,16 @@ class ArtHeader extends HTMLElement {
     for (const acts of this.shadowRoot.querySelectorAll('.acts')) acts.classList.toggle('filled', filled);
   }
 
-  /** The painted bands of the page, top to bottom: every data-paint element that isn't inside another. */
+  /**
+   * The painted bands of the page, top to bottom: every data-paint element that isn't inside
+   * another and takes room on the page. One that isn't drawn is no band: a <noscript> in a
+   * paint, say, which a page puts first in <body> to say that JavaScript is off. Counted, it
+   * stood at the top of the page as the first band, the hero became the second, and the header
+   * hung drips of its own over the hero while the hero still had its own.
+   */
   bands() {
     return [...document.querySelectorAll('[data-paint]')]
-      .filter((el) => el !== this && !this.contains(el) && !el.parentElement?.closest('[data-paint]'));
+      .filter((el) => el !== this && !this.contains(el) && !el.parentElement?.closest('[data-paint]') && el.getClientRects().length > 0);
   }
 
   /**
