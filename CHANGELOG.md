@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.1
+
+### Patch Changes
+
+- 8adef69: `<art-header>` no longer counts a painted element that isn't drawn as a band. A `<noscript data-paint>` first in `<body>` made the hero the second band, so at the top of the page the header hung drips of its own over the hero, which still had its own drips at the bottom.
+
 ## 1.10.0 — 2026-11-30
 
 - The dark scheme is written with `light-dark()`. A colour that changes after dark is one value, `light-dark(light, dark)`, and the page's `color-scheme` picks which of the two it is. The theme files used to carry every dark colour twice, once for `data-scheme="dark"` and once for `data-scheme="auto"` in a media query. What you put on `<html>` is the same as before, and so is every colour, in every paint of every theme.
