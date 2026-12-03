@@ -379,11 +379,12 @@
               <tr><td>Header repaint</td><td>A section boundary passes behind the header</td><td>The new paint comes up through the header as a soft blend, mixed in OKLCH so it never goes grey: from the bottom edge upwards on the way down the page, from the top edge downwards on the way back up. It takes two header heights of scrolling</td><td>Follows the scroll</td><td>The same: it only moves when you scroll</td></tr>
               <tr><td>Hero stroke</td><td>Page load, once</td><td>The stroke under the wordmark is painted left to right; the wordmark is there from the start</td><td><code>--dur-stroke</code>, <code>--ease-brush</code></td><td>Stroke shown in full</td></tr>
               <tr><td>Git graph</td><td>Scrolling</td><td>The graph paints down beside the list; the list itself never moves</td><td>Follows the scroll</td><td>Graph shown in full</td></tr>
-              <tr><td>Rail progress</td><td>A section comes into view</td><td>Paint runs down the lane to its dab; passed dabs fill, the current one swells with a ring</td><td><code>--dur-wash</code>, <code>--ease-settle</code></td><td>Changes at once</td></tr>
+              <tr><td>Rail progress</td><td>A section comes into view</td><td>Paint runs down the lane to its dab; passed dabs fill, the current one swells with a ring</td><td><code>--dur-wash</code>; the lane <code>--ease-brush</code>, the dabs <code>--ease-settle</code></td><td>Changes at once</td></tr>
               <tr><td>Button press</td><td>Pointer down, Enter or Space</td><td>A dab spreads from the press point and fades</td><td><code>--dur-wash</code> × 1.5, <code>--ease-settle</code></td><td>No dab</td></tr>
-              <tr><td>Button hover</td><td>Hover or keyboard focus</td><td>Paint spreads from the centre until the button is filled; the button itself never moves. On a primary button two drips run</td><td><code>--dur-wash</code>, <code>--ease-settle</code>; drips <code>--dur-drip</code></td><td>Filled at once, no drips</td></tr>
+              <tr><td>Button hover</td><td>Hover or keyboard focus</td><td>Paint spreads from the centre until the button is filled; the button itself never moves. On a primary button two drips run</td><td><code>--dur-wash</code> × 1.25, <code>--ease-brush</code>; drips <code>--dur-drip</code>, <code>--ease-drip</code></td><td>Filled at once, no drips</td></tr>
               <tr><td>Theme change</td><td>A theme is picked</td><td>Backgrounds and text wash to the new colours</td><td><code>--dur-wash</code>, <code>--ease-brush</code></td><td>Changes at once</td></tr>
-              <tr><td>Card hover</td><td>Hover</td><td>A linked canvas grows 3% in place; the canvases around it don't move. Swatches and theme palettes get a darker outline</td><td><code>--dur-dab</code>, <code>--ease-brush</code></td><td>Changes at once</td></tr>
+              <tr><td>Canvas hover</td><td>Hover</td><td>A linked canvas grows 1% in place and its shadow lifts: it answers at once and settles gently. The canvases around it don't move, and it stays in front of them until it has settled back</td><td><code>--dur-wash</code>, <code>--ease-settle</code></td><td>Changes at once</td></tr>
+              <tr><td>Chip hover</td><td>Hover</td><td>Swatches and theme palettes get a darker outline</td><td><code>--dur-dab</code>, <code>--ease-brush</code></td><td>Changes at once</td></tr>
               <tr><td>Link hover</td><td>Hover</td><td>The underline thickens</td><td><code>--dur-dab</code>, <code>--ease-brush</code></td><td>Changes at once</td></tr>
               <tr><td>Signature</td><td>The footer scrolls into view, once</td><td>The name is painted left to right, then the flourish</td><td><code>--dur-stroke</code>, <code>--ease-brush</code></td><td>Shown in full</td></tr>
               <tr><td>Copied</td><td>A swatch is selected</td><td>"Copied" fades in, and out after 1.6 seconds</td><td><code>--dur-dab</code></td><td>Appears at once</td></tr>
@@ -408,7 +409,7 @@
             <tr><td><code>--dur-drip</code></td><td>1100ms</td><td>Paint running down</td></tr>
             <tr><td><code>--ease-brush</code></td><td>slow start, confident middle, soft lift-off</td><td>Most changes</td></tr>
             <tr><td><code>--ease-drip</code></td><td>speeds up like gravity</td><td>Drips</td></tr>
-            <tr><td><code>--ease-settle</code></td><td>fast, then settles gently</td><td>Selections and presses</td></tr>
+            <tr><td><code>--ease-settle</code></td><td>fast, then settles gently</td><td>Selections, presses and a canvas under the pointer</td></tr>
           </tbody>
         </table>
 

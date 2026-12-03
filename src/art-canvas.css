@@ -6,9 +6,15 @@
   /* no outline: the canvas stands off the wall by its shadow alone */
   box-shadow: var(--shadow-card);
   position: relative;
+  /* Hover: the canvas answers at once and settles gently. When the pointer leaves, it stays in
+     front of its neighbours until its shadow has settled back: z-index waits that long. */
   transition:
-    scale var(--dur-dab) var(--ease-brush),
-    box-shadow var(--dur-dab) var(--ease-brush);
+    scale var(--dur-wash) var(--ease-settle),
+    box-shadow var(--dur-wash) var(--ease-settle),
+    z-index 0s var(--dur-wash);
+  /* z-index goes from a number back to auto, and only waits with this. It is apart from the
+     shorthand, so a browser that doesn't know it keeps the rest. */
+  transition-behavior: allow-discrete;
 }
 :host([data-linked]) {
   cursor: pointer;
@@ -16,9 +22,10 @@
 /* On hover a linked canvas grows a little, in place: it is scaled, not resized, so the
    canvases around it stay exactly where they are. */
 :host([data-linked]:hover) {
-  scale: 1.03;
+  scale: 1.01;
   z-index: 1;
   box-shadow: var(--shadow-tape), var(--shadow-lifted);
+  transition-delay: 0s; /* in front at once */
 }
 @media (prefers-reduced-motion: reduce) {
   :host {
