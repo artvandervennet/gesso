@@ -1,7 +1,14 @@
 // Generated from src/art-button.js and src/art-button.css by scripts/build-components.mjs. Do not edit: change the source and run "npm run components".
 import { rng, seedFrom, dripShape, roughFilter, sheet, define } from './brush.js';
 const styles = `:host { display: inline-block; position: relative; vertical-align: middle; isolation: isolate;
-  --base: var(--accent); --fill: color-mix(in oklch, var(--accent), black 24%); --ink-base: var(--on-accent); --ink-fill: var(--on-accent); --ring: transparent; }
+  --base: var(--accent); --fill: color-mix(in oklch, var(--accent), black 24%); --ink-base: var(--on-accent); --ink-fill: var(--on-accent); --ring: transparent;
+  /* The paint that spreads is two round dabs that overlap, each a little off the centre, so
+     its edge is no even circle. Where they sit and how wide they get is said once, here: the
+     paint is cut to them, and so is the new ink of a label that changes colour. --d, which
+     the script sets, is the button's diagonal and a bit: wide enough to reach the corners. */
+  --dab-1: circle closest-side at 45% 43%;
+  --dab-2: circle closest-side at 55% 57%;
+  --spread: calc(var(--d, 300px) * 1.1); }
 /* The declarations marked !important are the ones a page's reset tends to set on every
    element or every link (padding, font, colour, underline, corners). A rule in the page
    beats a ::slotted rule from in here unless this one is important, and without them a
@@ -18,7 +25,9 @@ const styles = `:host { display: inline-block; position: relative; vertical-alig
   text-decoration: none !important;
   background: transparent !important;
   color: var(--ink-base) !important;
-  /* text changes colour when the paint is about halfway, coming and going */
+  /* The colour changes when the paint is about halfway, coming and going. On a secondary
+     button that is only what isn't a letter, an icon or an underline: for the letters, see
+     "the ink of the label" below. */
   transition: color var(--dur-dab) linear calc(var(--dur-wash) * 0.55);
 }
 :host([size="s"]) ::slotted(*) { min-block-size: 2.25rem; padding: var(--space-1) var(--space-4) !important; font-size: var(--step--1) !important; }
@@ -26,19 +35,60 @@ const styles = `:host { display: inline-block; position: relative; vertical-alig
 
 /* The button never moves. On hover or focus, paint spreads from the centre until it's full. */
 .paint { position: absolute; inset: 0; z-index: 0; border-radius: var(--radius-dab); overflow: hidden; background: var(--base); box-shadow: inset 0 0 0 2px var(--ring); pointer-events: none; }
+/* The paint is one coat, cut to the two dabs by a mask, so that a paint you can see through
+   is no darker where they overlap. The dabs grow from nothing.
+   Each mask property is there twice. A Chrome from before 2024 only knows the -webkit- name,
+   and without a mask the coat would cover the button at rest. */
 .blob {
-  position: absolute; inset-block-start: 50%; inset-inline-start: 50%;
-  inline-size: var(--d, 300px); aspect-ratio: 1; margin: calc(var(--d, 300px) / -2) 0 0 calc(var(--d, 300px) / -2);
-  border-radius: 47% 53% 44% 56% / 56% 44% 56% 44%;
-  background: var(--fill); transform: scale(0) rotate(-20deg);
-  transition: transform calc(var(--dur-wash) * 1.25) var(--ease-brush);
+  position: absolute; inset: 0; background: var(--fill);
+  --dabs: radial-gradient(var(--dab-1), #000 calc(100% - 1px), transparent), radial-gradient(var(--dab-2), #000 calc(100% - 1px), transparent);
+  -webkit-mask-image: var(--dabs); mask-image: var(--dabs);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-size: 0 0; mask-size: 0 0;
+  transition: -webkit-mask-size calc(var(--dur-wash) * 1.25) var(--ease-brush), mask-size calc(var(--dur-wash) * 1.25) var(--ease-brush);
 }
-:host(:hover:not([data-disabled])) .blob, :host(:focus-within:not([data-disabled])) .blob { transform: scale(1) rotate(0deg); }
+:host(:hover:not([data-disabled])) .blob, :host(:focus-within:not([data-disabled])) .blob { -webkit-mask-size: var(--spread) var(--spread); mask-size: var(--spread) var(--spread); }
 :host(:hover:not([data-disabled])) ::slotted(*), :host(:focus-within:not([data-disabled])) ::slotted(*) { color: var(--ink-fill) !important; transition-delay: calc(var(--dur-wash) * 0.45); }
 
 /* primary: the brand pigment, deepening from the centre */
 /* secondary: an outline that fills with the brand pigment */
 :host([variant="secondary"]) { --base: transparent; --ring: var(--accent); --fill: var(--accent); --ink-base: var(--accent); --ink-fill: var(--on-accent); }
+/* The ink of the label. A secondary button's changes colour, and each letter changes where
+   the paint reaches it, not all of them at one moment. So its letters aren't drawn in a
+   colour of their own: they are cut out of a ground in the old ink, over which the same two
+   dabs grow in the new ink, at the pace of the paint.
+   They are cut out at rest too. A browser can draw cut-out letters a little thinner than
+   plain ones (Chrome on a Mac does, for light letters on dark), and a label that went from
+   the one to the other when the pointer arrived would flicker.
+   Not where the browser can't cut a ground to the letters. Not on paper, where grounds are
+   left out. Not where the reader's own colours are forced, which takes the dabs away. And
+   not for a label with an emoji in it (the script says so): cut out, an emoji is a blot.
+   In each of those the whole label changes colour at one moment, about halfway. */
+@supports (background-clip: text) {
+  @media screen and (forced-colors: none) {
+    /* The ground and the dabs are important, the see-through letters are not: a page that
+       sets a colour of its own on the letters keeps a label you can read. */
+    :host([variant="secondary"]:not([data-emoji])) ::slotted(*) {
+      background-color: var(--ink-base) !important;
+      background-image: radial-gradient(var(--dab-1), var(--ink-fill) calc(100% - 1px), transparent), radial-gradient(var(--dab-2), var(--ink-fill) calc(100% - 1px), transparent) !important;
+      background-repeat: no-repeat !important; background-origin: border-box !important;
+      /* centred on the paint, which is centred on the host: the script says how far that is from here */
+      background-position: calc(50% + var(--ink-x, 0px)) calc(50% + var(--ink-y, 0px)) !important;
+      background-size: 0 0 !important;
+      background-clip: text !important;
+      -webkit-text-fill-color: transparent;
+      /* the ground changes as the colour does, for when the theme changes: letters and icon stay together */
+      transition: color var(--dur-dab) linear calc(var(--dur-wash) * 0.55), background-color var(--dur-dab) linear calc(var(--dur-wash) * 0.55),
+        background-size calc(var(--dur-wash) * 1.25) var(--ease-brush);
+    }
+    :host([variant="secondary"]:not([data-emoji]):hover:not([data-disabled])) ::slotted(*),
+    :host([variant="secondary"]:not([data-emoji]):focus-within:not([data-disabled])) ::slotted(*) {
+      background-size: var(--spread) var(--spread) !important;
+      transition-delay: calc(var(--dur-wash) * 0.45), calc(var(--dur-wash) * 0.45), 0s;
+    }
+  }
+}
 /* quiet: a text link that fills with a wash */
 :host([variant="quiet"]) { --base: transparent; --fill: var(--accent-wash); --ink-base: var(--accent); --ink-fill: var(--accent); }
 :host([variant="quiet"]) ::slotted(*) { padding-inline: var(--space-3) !important; text-decoration: underline !important; text-decoration-thickness: 0.08em !important; text-underline-offset: 0.25em; }
@@ -103,14 +153,32 @@ class ArtButton extends HTMLElement {
         <defs>${roughFilter(id, seed + i, 1.2, 0.09)}</defs><path d="${dripShape(w, len)}" filter="url(#${id})"/></svg>`;
     }).join('');
     this.shadowRoot.innerHTML = `<span class="paint" aria-hidden="true"><span class="blob"></span></span><slot></slot><span class="press" aria-hidden="true"></span><span class="drips" aria-hidden="true">${drips}</span>`;
-    // the paint blob has to cover the corners, so size it to the button's diagonal
-    const size = () => { const b = this.getBoundingClientRect(); this.style.setProperty('--d', `${Math.ceil(Math.hypot(b.width, b.height) * 1.15)}px`); };
-    new ResizeObserver(size).observe(this);
-    // mirror the native disabled state so a disabled button never fills
     const el = this.firstElementChild;
-    const syncDisabled = () => this.toggleAttribute('data-disabled', !!el && (el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true'));
-    if (el) new MutationObserver(syncDisabled).observe(el, { attributes: true, attributeFilter: ['disabled', 'aria-disabled'] });
-    syncDisabled();
+    // The paint has to cover the corners, so it is sized to the button's diagonal. It is centred
+    // on the host, and the new ink of the label has to be too: the stylesheet is told how far
+    // the middle of the host is from the middle of the control, which is nothing when the
+    // control fills the host.
+    const size = () => {
+      const b = this.getBoundingClientRect();
+      this.style.setProperty('--d', `${Math.ceil(Math.hypot(b.width, b.height) * 1.15)}px`);
+      if (!el) return;
+      const c = el.getBoundingClientRect();
+      this.style.setProperty('--ink-x', `${(b.left + b.width / 2 - c.left - c.width / 2).toFixed(2)}px`);
+      this.style.setProperty('--ink-y', `${(b.top + b.height / 2 - c.top - c.height / 2).toFixed(2)}px`);
+    };
+    const sized = new ResizeObserver(size);
+    sized.observe(this);
+    if (el) sized.observe(el);
+    // What the stylesheet has to know about the control: a disabled one never fills, and a
+    // label with an emoji in it changes colour all at once (see "the ink of the label" there).
+    // The test takes every pictograph for one, also those a font may draw as a plain sign:
+    // a label wrongly taken for one only loses the letter-by-letter change.
+    const sync = () => {
+      this.toggleAttribute('data-disabled', !!el && (el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true'));
+      this.toggleAttribute('data-emoji', !!el && /\p{Extended_Pictographic}/u.test(el.textContent));
+    };
+    if (el) new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['disabled', 'aria-disabled'], childList: true, characterData: true, subtree: true });
+    sync();
     this.addEventListener('pointerdown', (e) => this.press(e));
     this.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') this.press(); });
   }

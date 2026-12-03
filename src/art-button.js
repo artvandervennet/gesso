@@ -30,14 +30,32 @@ class ArtButton extends HTMLElement {
         <defs>${roughFilter(id, seed + i, 1.2, 0.09)}</defs><path d="${dripShape(w, len)}" filter="url(#${id})"/></svg>`;
     }).join('');
     this.shadowRoot.innerHTML = `<span class="paint" aria-hidden="true"><span class="blob"></span></span><slot></slot><span class="press" aria-hidden="true"></span><span class="drips" aria-hidden="true">${drips}</span>`;
-    // the paint blob has to cover the corners, so size it to the button's diagonal
-    const size = () => { const b = this.getBoundingClientRect(); this.style.setProperty('--d', `${Math.ceil(Math.hypot(b.width, b.height) * 1.15)}px`); };
-    new ResizeObserver(size).observe(this);
-    // mirror the native disabled state so a disabled button never fills
     const el = this.firstElementChild;
-    const syncDisabled = () => this.toggleAttribute('data-disabled', !!el && (el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true'));
-    if (el) new MutationObserver(syncDisabled).observe(el, { attributes: true, attributeFilter: ['disabled', 'aria-disabled'] });
-    syncDisabled();
+    // The paint has to cover the corners, so it is sized to the button's diagonal. It is centred
+    // on the host, and the new ink of the label has to be too: the stylesheet is told how far
+    // the middle of the host is from the middle of the control, which is nothing when the
+    // control fills the host.
+    const size = () => {
+      const b = this.getBoundingClientRect();
+      this.style.setProperty('--d', `${Math.ceil(Math.hypot(b.width, b.height) * 1.15)}px`);
+      if (!el) return;
+      const c = el.getBoundingClientRect();
+      this.style.setProperty('--ink-x', `${(b.left + b.width / 2 - c.left - c.width / 2).toFixed(2)}px`);
+      this.style.setProperty('--ink-y', `${(b.top + b.height / 2 - c.top - c.height / 2).toFixed(2)}px`);
+    };
+    const sized = new ResizeObserver(size);
+    sized.observe(this);
+    if (el) sized.observe(el);
+    // What the stylesheet has to know about the control: a disabled one never fills, and a
+    // label with an emoji in it changes colour all at once (see "the ink of the label" there).
+    // The test takes every pictograph for one, also those a font may draw as a plain sign:
+    // a label wrongly taken for one only loses the letter-by-letter change.
+    const sync = () => {
+      this.toggleAttribute('data-disabled', !!el && (el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true'));
+      this.toggleAttribute('data-emoji', !!el && /\p{Extended_Pictographic}/u.test(el.textContent));
+    };
+    if (el) new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['disabled', 'aria-disabled'], childList: true, characterData: true, subtree: true });
+    sync();
     this.addEventListener('pointerdown', (e) => this.press(e));
     this.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') this.press(); });
   }
