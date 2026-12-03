@@ -56,6 +56,7 @@
     "tokens": "node scripts/build-tokens.mjs && node scripts/build-components.mjs",
     "check": "node scripts/check-contrast.mjs && node scripts/build-components.mjs --check",
     "components": "node scripts/build-components.mjs",
+    "dev": "node scripts/dev.mjs",
     "kit": "node scripts/export-design-kit.mjs",
     "signature": "node scripts/build-signature.mjs && node scripts/build-components.mjs",
     "docs": "python3 -m http.server 8080",

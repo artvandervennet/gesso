@@ -263,7 +263,7 @@ The built CSS and the built components are committed, so projects never need to 
 
 ### The docs
 
-`index.html` is a living reference that uses the system itself. Run `npm run docs` and open http://localhost:8080.
+`index.html` is a living reference that uses the system itself. Run `npm run docs` and open http://localhost:8080. To work on Gesso, run `npm run dev` instead: it serves the same page, builds again what you change and reloads the browser.
 
 ## Principles
 
@@ -333,6 +333,7 @@ npm run signature   # Kristi's outlines for the name and the year → src/signat
 A component is two files in `src/`: its script (`art-tape.js`) and its stylesheet (`art-tape.css`). The script holds no CSS. It imports the stylesheet as text, and what it works out for the stylesheet (where a drip hangs, how far a lane is filled) it hands over as custom properties.
 
 ```sh
+npm run dev          # serves the docs, builds components/ again after every change in src/, reloads the page
 npm run components   # src/ → components/, once
 ```
 
