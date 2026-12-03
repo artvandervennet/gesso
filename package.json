@@ -52,11 +52,12 @@
     "node": ">=18"
   },
   "scripts": {
-    "build": "node scripts/build-tokens.mjs && node scripts/check-contrast.mjs && node scripts/export-design-kit.mjs",
-    "tokens": "node scripts/build-tokens.mjs",
-    "check": "node scripts/check-contrast.mjs",
+    "build": "node scripts/build-tokens.mjs && node scripts/check-contrast.mjs && node scripts/build-components.mjs && node scripts/export-design-kit.mjs",
+    "tokens": "node scripts/build-tokens.mjs && node scripts/build-components.mjs",
+    "check": "node scripts/check-contrast.mjs && node scripts/build-components.mjs --check",
+    "components": "node scripts/build-components.mjs",
     "kit": "node scripts/export-design-kit.mjs",
-    "signature": "node scripts/build-signature.mjs",
+    "signature": "node scripts/build-signature.mjs && node scripts/build-components.mjs",
     "docs": "python3 -m http.server 8080",
     "changeset": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts && node scripts/readme-version.mjs"

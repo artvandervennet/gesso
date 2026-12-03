@@ -1,3 +1,4 @@
+// Generated from src/signature-ink.js by scripts/build-components.mjs. Do not edit: change the source and run "npm run components".
 // Made by scripts/build-signature.mjs from design-kit/fonts/Kristi-Regular.ttf. Don't edit by hand.
 // The signature as outlines, in the font's units with the baseline at y = 0, so that
 // <art-signature> paints the same hand whether or not the font has arrived.

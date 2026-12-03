@@ -1,4 +1,24 @@
+// Generated from src/art-scheme.js and src/art-scheme.css by scripts/build-components.mjs. Do not edit: change the source and run "npm run components".
 import { sheet, define } from './brush.js';
+const styles = `:host { display: inline-block; }
+button {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-block-size: 2.75rem; padding-inline: var(--space-2);
+  color: var(--ink); font: var(--weight-medium) var(--step--1)/1 var(--font-body);
+  border-radius: var(--radius-chip);
+}
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* a dab of paint that shows the scheme: hollow for light, full for dark, half for the system */
+.dab {
+  inline-size: 1rem; aspect-ratio: 1; flex: none;
+  border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%;
+  box-shadow: inset 0 0 0 2px currentColor;
+  background: linear-gradient(to right, currentColor var(--fill, 0%), transparent var(--fill, 0%));
+}
+:host([data-scheme="dark"]) .dab { --fill: 100%; }
+:host([data-scheme="auto"]) .dab { --fill: 50%; }
+`;
 
 /**
  * <art-scheme> — one button that switches the page between light, dark and the visitor's system.
@@ -28,26 +48,7 @@ const KEY = 'gesso-scheme';
 const ORDER = ['auto', 'light', 'dark'];
 const NAME = { auto: 'System', light: 'Light', dark: 'Dark' };
 
-const css = sheet(`
-  :host { display: inline-block; }
-  button {
-    all: unset; box-sizing: border-box; cursor: pointer;
-    display: inline-flex; align-items: center; gap: var(--space-2);
-    min-block-size: 2.75rem; padding-inline: var(--space-2);
-    color: var(--ink); font: var(--weight-medium) var(--step--1)/1 var(--font-body);
-    border-radius: var(--radius-chip);
-  }
-  button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-  /* a dab of paint that shows the scheme: hollow for light, full for dark, half for the system */
-  .dab {
-    inline-size: 1rem; aspect-ratio: 1; flex: none;
-    border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%;
-    box-shadow: inset 0 0 0 2px currentColor;
-    background: linear-gradient(to right, currentColor var(--fill, 0%), transparent var(--fill, 0%));
-  }
-  :host([data-scheme="dark"]) .dab { --fill: 100%; }
-  :host([data-scheme="auto"]) .dab { --fill: 50%; }
-`);
+const css = sheet(styles);
 
 function read() { try { return localStorage.getItem(KEY); } catch { return null; } }
 function write(v) { try { localStorage.setItem(KEY, v); } catch {} }

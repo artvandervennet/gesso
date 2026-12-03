@@ -1,0 +1,2 @@
+:host { display: inline-block; inline-size: var(--art-splatter-size, 10rem); aspect-ratio: 1; pointer-events: none; }
+svg { inline-size: 100%; block-size: 100%; overflow: visible; }

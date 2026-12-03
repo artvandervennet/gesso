@@ -1,4 +1,29 @@
+// Generated from src/art-decor.js, src/art-drip.css, src/art-splatter.css by scripts/build-components.mjs. Do not edit: change the source and run "npm run components".
 import { dripEdge, splatter, roughFilter, paint, rng, seedFrom, sheet, define, reducedMotion } from './brush.js';
+const dripStyles = `/* one cell: the paint lies on top of its wet edge */
+:host { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); block-size: var(--art-drip-height, 4rem); pointer-events: none; margin-block-start: -1px; }
+svg { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; overflow: visible; z-index: 1; }
+/* moved, so it would be painted over the coat it belongs under: hence the z-index on both */
+.under { translate: 0 2px; z-index: 0; }
+/* flush: no band of paint under the edge it hangs from. The band (the top 22%) slides up
+   behind that edge, so the drips hang directly off it. */
+:host([flush]) { margin-block-start: calc(var(--art-drip-height, 4rem) * -0.22); }
+/* paint runs down: the wet edge is there at once, the drips grow out of it */
+:host([run]) svg { clip-path: inset(-20% -1% 72% -1%); }
+:host([run][data-running]) svg { clip-path: inset(-20% -1% -20% -1%); transition: clip-path var(--dur-drip) var(--ease-drip); }
+/* staggered: every drip sits behind its own shutter, which opens downwards after its own wait */
+.shutter {
+  transform-box: fill-box; transform-origin: 50% 0;
+  /* long drips take longer: they have further to run */
+  /* --art-drip-elapsed lets a copy join in mid-run, in step with the original */
+  animation: open calc(var(--dur-drip) * var(--k)) var(--ease-drip) calc(var(--wait) - var(--art-drip-elapsed, 0s) - var(--since, 0s)) both;
+}
+@keyframes open { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .shutter { animation: none; } }
+`;
+const splatterStyles = `:host { display: inline-block; inline-size: var(--art-splatter-size, 10rem); aspect-ratio: 1; pointer-events: none; }
+svg { inline-size: 100%; block-size: 100%; overflow: visible; }
+`;
 
 /**
  * <art-drip> — a wet edge with paint running down. Use it to end a coloured band,
@@ -21,28 +46,7 @@ import { dripEdge, splatter, roughFilter, paint, rng, seedFrom, sheet, define, r
  *                      Usually the paint a shade darker. Without it there is no wet edge.
  *                      (Not a drop-shadow on the element: see render().)
  */
-const dripCss = sheet(`
-  /* one cell: the paint lies on top of its wet edge */
-  :host { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); block-size: var(--art-drip-height, 4rem); pointer-events: none; margin-block-start: -1px; }
-  svg { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; overflow: visible; z-index: 1; }
-  /* moved, so it would be painted over the coat it belongs under: hence the z-index on both */
-  .under { translate: 0 2px; z-index: 0; }
-  /* flush: no band of paint under the edge it hangs from. The band (the top 22%) slides up
-     behind that edge, so the drips hang directly off it. */
-  :host([flush]) { margin-block-start: calc(var(--art-drip-height, 4rem) * -0.22); }
-  /* paint runs down: the wet edge is there at once, the drips grow out of it */
-  :host([run]) svg { clip-path: inset(-20% -1% 72% -1%); }
-  :host([run][data-running]) svg { clip-path: inset(-20% -1% -20% -1%); transition: clip-path var(--dur-drip) var(--ease-drip); }
-  /* staggered: every drip sits behind its own shutter, which opens downwards after its own wait */
-  .shutter {
-    transform-box: fill-box; transform-origin: 50% 0;
-    /* long drips take longer: they have further to run */
-    /* --art-drip-elapsed lets a copy join in mid-run, in step with the original */
-    animation: open calc(var(--dur-drip) * var(--k)) var(--ease-drip) calc(var(--wait) - var(--art-drip-elapsed, 0s) - var(--since, 0s)) both;
-  }
-  @keyframes open { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-  @media (prefers-reduced-motion: reduce) { .shutter { animation: none; } }
-`);
+const dripCss = sheet(dripStyles);
 
 // The drips are designed on a 1200-unit wide edge: `count` is how many hang from that much edge,
 // and each unit is drawn 1.2px wide. A narrower edge is not that picture squeezed: it gets
@@ -139,10 +143,7 @@ class ArtDrip extends HTMLElement {
  *
  * Attributes: pigment, seed, size (CSS length, default 10rem)
  */
-const splatCss = sheet(`
-  :host { display: inline-block; inline-size: var(--art-splatter-size, 10rem); aspect-ratio: 1; pointer-events: none; }
-  svg { inline-size: 100%; block-size: 100%; overflow: visible; }
-`);
+const splatCss = sheet(splatterStyles);
 
 class ArtSplatter extends HTMLElement {
   constructor() { super(); this.attachShadow({ mode: 'open' }); }

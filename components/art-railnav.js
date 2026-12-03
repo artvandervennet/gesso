@@ -1,4 +1,45 @@
+// Generated from src/art-railnav.js and src/art-railnav.css by scripts/build-components.mjs. Do not edit: change the source and run "npm run components".
 import { sheet, define } from './brush.js';
+const styles = `:host { display: block; }
+nav {
+  position: relative; display: flex; flex-direction: column;
+  padding: var(--space-4) var(--space-4) var(--space-4) calc(var(--space-8) + var(--space-2));
+  background: var(--surface-raised); color: var(--ink);
+  border-radius: var(--radius-chip); box-shadow: 0 0 0 1px var(--rule), var(--shadow-tape);
+}
+::slotted(a) {
+  display: block; min-block-size: 2rem; padding-block: 0.4rem;
+  color: var(--ink-muted); text-decoration: none;
+  font: var(--weight-medium) var(--step--1)/1.25 var(--font-body);
+  transition: color var(--dur-wash) var(--ease-brush);
+}
+::slotted(a:hover) { color: var(--ink); text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
+::slotted(a[aria-current]) { color: var(--ink); font-weight: var(--weight-bold); }
+::slotted(a:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
+.lane {
+  display: block; position: absolute; top: var(--y); inline-size: 4px; block-size: var(--length); border-radius: 2px;
+  inset-inline-start: calc(var(--space-4) + 3px);
+  background: color-mix(in oklch, var(--accent) 28%, transparent);
+}
+.wet {
+  display: block; inline-size: 100%; block-size: var(--progress, 0px); border-radius: inherit; background: var(--accent);
+  transition: block-size var(--dur-wash) var(--ease-brush);
+}
+.dab {
+  position: absolute; top: var(--y); inline-size: 10px; block-size: 10px; margin: -5px 0 0 -5px;
+  inset-inline-start: calc(var(--space-4) + 5px);
+  border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%;
+  background: var(--surface-raised); box-shadow: inset 0 0 0 2px var(--accent);
+  transition: background-color var(--dur-wash) var(--ease-settle), transform var(--dur-wash) var(--ease-settle), box-shadow var(--dur-wash) var(--ease-settle);
+}
+.dab.done { background: var(--accent); }
+.dab.cur {
+  background: var(--accent); transform: scale(1.45);
+  box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 2px var(--surface-raised), 0 0 0 3.5px color-mix(in oklch, var(--accent) 50%, transparent);
+}
+@media (prefers-reduced-motion: reduce) { .wet, .dab, ::slotted(a) { transition: none; } }
+`;
 
 /**
  * <art-railnav> — section navigation drawn as a git branch.
@@ -14,47 +55,7 @@ import { sheet, define } from './brush.js';
  * Attributes
  *   label  accessible name of the navigation landmark (default "Sections")
  */
-const css = sheet(`
-  :host { display: block; }
-  nav {
-    position: relative; display: flex; flex-direction: column;
-    padding: var(--space-4) var(--space-4) var(--space-4) calc(var(--space-8) + var(--space-2));
-    background: var(--surface-raised); color: var(--ink);
-    border-radius: var(--radius-chip); box-shadow: 0 0 0 1px var(--rule), var(--shadow-tape);
-  }
-  ::slotted(a) {
-    display: block; min-block-size: 2rem; padding-block: 0.4rem;
-    color: var(--ink-muted); text-decoration: none;
-    font: var(--weight-medium) var(--step--1)/1.25 var(--font-body);
-    transition: color var(--dur-wash) var(--ease-brush);
-  }
-  ::slotted(a:hover) { color: var(--ink); text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
-  ::slotted(a[aria-current]) { color: var(--ink); font-weight: var(--weight-bold); }
-  ::slotted(a:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
-
-  .lane {
-    display: block; position: absolute; inline-size: 4px; border-radius: 2px;
-    inset-inline-start: calc(var(--space-4) + 3px);
-    background: color-mix(in oklch, var(--accent) 28%, transparent);
-  }
-  .wet {
-    display: block; inline-size: 100%; block-size: var(--progress, 0px); border-radius: inherit; background: var(--accent);
-    transition: block-size var(--dur-wash) var(--ease-brush);
-  }
-  .dab {
-    position: absolute; inline-size: 10px; block-size: 10px; margin: -5px 0 0 -5px;
-    inset-inline-start: calc(var(--space-4) + 5px);
-    border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%;
-    background: var(--surface-raised); box-shadow: inset 0 0 0 2px var(--accent);
-    transition: background-color var(--dur-wash) var(--ease-settle), transform var(--dur-wash) var(--ease-settle), box-shadow var(--dur-wash) var(--ease-settle);
-  }
-  .dab.done { background: var(--accent); }
-  .dab.cur {
-    background: var(--accent); transform: scale(1.45);
-    box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 2px var(--surface-raised), 0 0 0 3.5px color-mix(in oklch, var(--accent) 50%, transparent);
-  }
-  @media (prefers-reduced-motion: reduce) { .wet, .dab, ::slotted(a) { transition: none; } }
-`);
+const css = sheet(styles);
 
 class ArtRailnav extends HTMLElement {
   #io; #ro;
@@ -87,10 +88,10 @@ class ArtRailnav extends HTMLElement {
   layout() {
     const nav = this.shadowRoot.querySelector('nav').getBoundingClientRect();
     this.ys = this.links.map((a) => { const r = a.getBoundingClientRect(); return r.top - nav.top + r.height / 2; });
-    this.dabs.forEach((d, i) => { d.style.top = `${this.ys[i]}px`; });
+    this.dabs.forEach((d, i) => { d.style.setProperty('--y', `${this.ys[i]}px`); });
     const lane = this.shadowRoot.querySelector('.lane');
-    lane.style.top = `${this.ys[0]}px`;
-    lane.style.height = `${this.ys.at(-1) - this.ys[0]}px`;
+    lane.style.setProperty('--y', `${this.ys[0]}px`);
+    lane.style.setProperty('--length', `${this.ys.at(-1) - this.ys[0]}px`);
     this.paint();
   }
 

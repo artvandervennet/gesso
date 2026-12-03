@@ -1,3 +1,4 @@
+// Generated from src/brush.js by scripts/build-components.mjs. Do not edit: change the source and run "npm run components".
 // Shared paint engine for Gesso components.
 // Everything is seeded, so the same seed always paints the same stroke (stable SSR, stable screenshots).
 
