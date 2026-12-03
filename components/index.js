@@ -1,3 +1,4 @@
+// Generated from src/index.js by scripts/build-components.mjs. Do not edit: change the source and run "npm run components".
 // Gesso web components. Import everything, or import single components by file.
 export * from './art-stroke.js';
 export * from './art-button.js';

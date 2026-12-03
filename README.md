@@ -251,7 +251,7 @@ Bump the tag in the project's `package.json` (`github:artvandervennet/gesso#v1.1
 Releases are made with [Changesets](https://changesets.dev). A change that belongs in the changelog comes with a changeset:
 
 ```sh
-npm run build                      # tokens, theme files, contrast check, design kit
+npm run build                      # tokens, theme files, contrast check, components, design kit
 npx changeset                      # patch, minor or major, and what the changelog should say
 git add -A && git commit -m "…"
 git push
@@ -259,11 +259,11 @@ git push
 
 While `main` has changesets, the Release workflow (`.github/workflows/release.yml`) keeps a pull request named "Version Packages" open. It sets the next version in `package.json` and in this README, moves the changesets' words into `CHANGELOG.md` and deletes the files. Merging that pull request is the release: the workflow tags the merge `vMAJOR.MINOR.PATCH`, makes a release page on GitHub and starts "Update the sites", which puts the new tag on the sites that use Gesso.
 
-The built CSS is committed, so projects never need to build Gesso themselves.
+The built CSS and the built components are committed, so projects never need to build Gesso themselves.
 
 ### The docs
 
-`index.html` is a living reference that uses the system itself. Run `npm run docs` and open http://localhost:8080.
+`index.html` is a living reference that uses the system itself. Run `npm run docs` and open http://localhost:8080. To work on Gesso, run `npm run dev` instead: it serves the same page, builds again what you change and reloads the browser.
 
 ## Principles
 
@@ -293,15 +293,15 @@ Themes: give each website its theme with `<html data-theme="harbour">`; without 
 
 ```sh
 npm run tokens   # tokens.json + themes.json → css/core.css, css/themes/*.css, css/tokens.css, scss/_keys.scss
-npm run check    # contrast check for every pairing, paint and theme; exits 1 below WCAG AA
+npm run check    # contrast check for every pairing, paint and theme; exits 1 below WCAG AA, or when components/ is out of date
 ```
 
-Put `npm run check` in CI.
+The Check workflow (`.github/workflows/check.yml`) runs `npm run check` on every pull request.
 
 ### Changing the signature
 
 ```sh
-npm run signature   # Kristi's outlines for the name and the year → components/signature-ink.js
+npm run signature   # Kristi's outlines for the name and the year → src/signature-ink.js, and from there components/
 ```
 
 `<art-signature>` draws the name from that file. Run it after changing the font or the name in `scripts/build-signature.mjs`.
@@ -327,6 +327,17 @@ npm run signature   # Kristi's outlines for the name and the year → components
 | `<art-splatter>` | Paint splatter for empty states and 404s. `pigment`, `seed`, `size`. |
 
 `components/brush.js` is the shared, seeded paint engine (strokes, bristles, splatter, drips, rough-edge filter). It also has `colourOf(el, token)`: the colour a token has on an element, for a canvas or a sum in a script.
+
+### Changing a component
+
+A component is two files in `src/`: its script (`art-tape.js`) and its stylesheet (`art-tape.css`). The script holds no CSS. It imports the stylesheet as text, and what it works out for the stylesheet (where a drip hangs, how far a lane is filled) it hands over as custom properties.
+
+```sh
+npm run dev          # serves the docs, builds components/ again after every change in src/, reloads the page
+npm run components   # src/ → components/, once
+```
+
+`components/` is what a project loads. It is built and committed like the CSS: never edit it by hand. The build puts each stylesheet's text into its script, because a browser can't be counted on to import a stylesheet as text and a project that installs Gesso from git builds nothing. `npm run check` fails when `components/` is not what `src/` builds.
 
 ### Accessibility notes
 

@@ -1,4 +1,22 @@
+// Generated from src/art-password.js and src/art-password.css by scripts/build-components.mjs. Do not edit: change the source and run "npm run components".
 import { sheet, define } from './brush.js';
+const styles = `:host { display: block; position: relative; }
+/* room for the eye, so a long password never runs under it */
+::slotted(input) { inline-size: 100% !important; padding-inline-end: 2.75rem !important; }
+button {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  position: absolute; inset-block: 0; inset-inline-end: 0;
+  display: grid; place-items: center;
+  inline-size: 2.75rem; min-block-size: 2.75rem; /* 44px target */
+  color: var(--ink-muted); border-radius: var(--radius-chip);
+}
+button:hover { color: var(--ink); }
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+svg { inline-size: 1.25rem; block-size: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.shut { display: none; }
+:host([data-shown]) .open { display: none; }
+:host([data-shown]) .shut { display: block; }
+`;
 
 /**
  * <art-password> — a password field with an eye at its end that shows and hides what was typed.
@@ -19,24 +37,7 @@ import { sheet, define } from './brush.js';
  * Parts
  *   toggle  the eye button
  */
-const css = sheet(`
-  :host { display: block; position: relative; }
-  /* room for the eye, so a long password never runs under it */
-  ::slotted(input) { inline-size: 100% !important; padding-inline-end: 2.75rem !important; }
-  button {
-    all: unset; box-sizing: border-box; cursor: pointer;
-    position: absolute; inset-block: 0; inset-inline-end: 0;
-    display: grid; place-items: center;
-    inline-size: 2.75rem; min-block-size: 2.75rem; /* 44px target */
-    color: var(--ink-muted); border-radius: var(--radius-chip);
-  }
-  button:hover { color: var(--ink); }
-  button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
-  svg { inline-size: 1.25rem; block-size: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-  .shut { display: none; }
-  :host([data-shown]) .open { display: none; }
-  :host([data-shown]) .shut { display: block; }
-`);
+const css = sheet(styles);
 
 // An eye, and the same eye closed: its lid and lashes. Drawn with the ink, no fill.
 const EYES = `

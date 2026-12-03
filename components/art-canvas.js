@@ -1,4 +1,90 @@
+// Generated from src/art-canvas.js and src/art-canvas.css by scripts/build-components.mjs. Do not edit: change the source and run "npm run components".
 import { strokePath, roughFilter, paint, rng, seedFrom, PIGMENTS, sheet, define } from './brush.js';
+const styles = `:host {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-raised);
+  border-radius: var(--radius-canvas);
+  /* no outline: the canvas stands off the wall by its shadow alone */
+  box-shadow: var(--shadow-card);
+  position: relative;
+  transition:
+    scale var(--dur-dab) var(--ease-brush),
+    box-shadow var(--dur-dab) var(--ease-brush);
+}
+:host([data-linked]) {
+  cursor: pointer;
+}
+/* On hover a linked canvas grows a little, in place: it is scaled, not resized, so the
+   canvases around it stay exactly where they are. */
+:host([data-linked]:hover) {
+  scale: 1.03;
+  z-index: 1;
+  box-shadow: var(--shadow-tape), var(--shadow-lifted);
+}
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    transition: none;
+  }
+}
+/* bare: no painted study. For a canvas with nothing to show, which is better than decoration. */
+:host([bare]) .media:not(.has-image) {
+  display: none;
+}
+:host([bare]) .body {
+  padding-block-start: var(--space-6);
+}
+:host(:focus-within) {
+  box-shadow:
+    var(--shadow-tape),
+    0 0 0 3px var(--surface),
+    0 0 0 6px var(--focus);
+}
+.media {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-block-end: 1px solid var(--rule);
+  background: var(--canvas);
+}
+::slotted([slot="media"]) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.study {
+  inline-size: 100%;
+  block-size: 100%;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  flex: 1;
+}
+::slotted(h2),
+::slotted(h3) {
+  font-size: var(--step-2) !important;
+  margin: 0;
+}
+::slotted(p) {
+  color: var(--ink-muted);
+  margin: 0;
+}
+.wet {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-3);
+  font: var(--weight-bold) var(--step--1)/1 var(--font-body);
+  background: var(--tape);
+  color: var(--on-tape);
+  padding: var(--space-1) var(--space-3);
+  transform: rotate(3deg);
+  box-shadow: var(--shadow-tape);
+  clip-path: polygon(2% 0, 98% 4%, 100% 100%, 0 96%);
+}
+`;
 
 /**
  * <art-canvas> — a stretched canvas for a project, post or case study.
@@ -20,40 +106,7 @@ import { strokePath, roughFilter, paint, rng, seedFrom, PIGMENTS, sheet, define 
  *   wet      mark as work in progress: shows a "Still wet" tag
  *   bare     no painted study when there is no image: a text-only canvas
  */
-const css = sheet(`
-  :host {
-    display: flex; flex-direction: column;
-    background: var(--surface-raised);
-    border-radius: var(--radius-canvas);
-    /* no outline: the canvas stands off the wall by its shadow alone */
-    box-shadow: var(--shadow-card);
-    position: relative;
-    transition: scale var(--dur-dab) var(--ease-brush), box-shadow var(--dur-dab) var(--ease-brush);
-  }
-  :host([data-linked]) { cursor: pointer; }
-  /* On hover a linked canvas grows a little, in place: it is scaled, not resized, so the
-     canvases around it stay exactly where they are. */
-  :host([data-linked]:hover) { scale: 1.03; z-index: 1; box-shadow: var(--shadow-tape), var(--shadow-lifted); }
-  @media (prefers-reduced-motion: reduce) { :host { transition: none; } }
-  /* bare: no painted study. For a canvas with nothing to show, which is better than decoration. */
-  :host([bare]) .media:not(.has-image) { display: none; }
-  :host([bare]) .body { padding-block-start: var(--space-6); }
-  :host(:focus-within) { box-shadow: var(--shadow-tape), 0 0 0 3px var(--surface), 0 0 0 6px var(--focus); }
-  .media { aspect-ratio: 4 / 3; overflow: hidden; border-block-end: 1px solid var(--rule); background: var(--canvas); }
-  ::slotted([slot="media"]) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
-  .study { inline-size: 100%; block-size: 100%; }
-  .body { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-6) var(--space-6); flex: 1; }
-  ::slotted(h2), ::slotted(h3) { font-size: var(--step-2) !important; margin: 0; }
-  ::slotted(p) { color: var(--ink-muted); margin: 0; }
-  .wet {
-    position: absolute; inset-block-start: var(--space-3); inset-inline-end: var(--space-3);
-    font: var(--weight-bold) var(--step--1)/1 var(--font-body);
-    background: var(--tape); color: var(--on-tape);
-    padding: var(--space-1) var(--space-3); transform: rotate(3deg);
-    box-shadow: var(--shadow-tape);
-    clip-path: polygon(2% 0, 98% 4%, 100% 100%, 0 96%);
-  }
-`);
+const css = sheet(styles);
 
 class ArtCanvas extends HTMLElement {
   constructor() {

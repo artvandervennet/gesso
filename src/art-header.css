@@ -1,0 +1,172 @@
+/* The header repaints itself in step with the scroll (see .wipe), so the timed colour fade
+   Gesso gives every painted element is switched off here. */
+:host { display: block; position: sticky; inset-block-start: 0; z-index: 30; transition: none !important; }
+.bar {
+  display: flex; align-items: center; column-gap: var(--space-6);
+  min-block-size: var(--art-header-height, 3.5rem);
+  max-inline-size: var(--canvas-max); margin-inline: auto; padding-inline: var(--gutter);
+}
+/* The wordmark, the links and the menu button are as tall as the bar, so the repaint's seam
+   (a mask on each of them) runs through all three at the same height. */
+.lead, nav, .wipe .links, .toggle { align-self: stretch; display: flex; align-items: center; }
+.lead { margin-inline-end: auto; }
+/* Actions: buttons and switches at the right. They are not part of the two-coat repaint;
+   they change ink in one go, halfway through it. */
+.acts { display: flex; align-items: center; gap: var(--space-3); }
+.acts:not(.filled), .wipe .acts:not(.filled) { display: none; }
+.wipe .acts { inline-size: var(--acts-width, 0); flex: none; }
+/* !important on the slotted links: a page's reset (a { color: inherit }, * { padding: 0 })
+   would otherwise win over these rules. See art-button.css. */
+::slotted([slot="wordmark"]), .wipe .wordmark {
+  font: var(--step-1)/1 var(--font-display) !important; color: var(--ink) !important; text-decoration: none !important; white-space: nowrap;
+}
+/* A logo in the wordmark, in the second coat's copy. The real one is in the page, where
+   layout.css gives it these same sizes: change the two together. */
+.wipe .wordmark :is(img, svg) {
+  display: inline-block; block-size: 1.5em; inline-size: auto; vertical-align: -0.375em; margin-inline-end: 0.4em;
+}
+/* A letter and, after it, an empty box that stands on the letter's baseline: ascent() in art-header.js sets
+   a font on it and reads how far the baseline lies under the top of the letter's box. */
+.ruler { position: absolute; inset: 0 auto auto 0; inline-size: 0; block-size: 0; overflow: hidden; visibility: hidden; pointer-events: none; white-space: nowrap; }
+.ruler i { display: inline-block; inline-size: 0; block-size: 0; }
+/* The hero's title flying up to become the wordmark (see fly() in art-header.js): the wordmark comes in as
+   the title lands, and until then it is hidden for real, so it can't take keyboard focus. */
+::slotted([slot="wordmark"]), .wipe .wordmark { opacity: var(--wordmark-in, 1) !important; }
+:host([data-wordmark-away]) ::slotted([slot="wordmark"]), :host([data-wordmark-away]) .wipe .wordmark { visibility: hidden !important; }
+nav, .wipe .links { min-inline-size: 0; }
+.list {
+  display: flex; gap: var(--space-2) clamp(var(--space-3), 3vw, var(--space-8));
+  overflow-x: auto; scrollbar-width: none;
+}
+/* The menu button: only on small screens. Three lines that turn into a cross. */
+.toggle {
+  display: none; align-items: center; gap: var(--space-2);
+  min-block-size: 2.75rem; padding: 0 var(--space-1); margin-inline-end: calc(-1 * var(--space-1));
+  border: 0; background: none; color: var(--ink); cursor: pointer;
+  font: var(--weight-medium) var(--step--1)/1 var(--font-body);
+}
+.toggle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+.lines { position: relative; inline-size: 1.25rem; block-size: 1rem; }
+.lines span {
+  position: absolute; inset-inline: 0; inset-block-start: calc(50% - 1px); block-size: 2px;
+  border-radius: 1px; background: currentColor;
+  transition: translate var(--dur-wash) var(--ease-brush), rotate var(--dur-wash) var(--ease-brush), opacity var(--dur-dab) linear;
+}
+/* closed: the outer two sit above and below the middle one */
+.lines span:first-child { translate: 0 -6px; }
+.lines span:last-child { translate: 0 6px; }
+/* open: the outer two come to the middle and cross, the middle one goes */
+:host([data-open]) .lines span:first-child { translate: 0; rotate: 45deg; }
+:host([data-open]) .lines span:last-child { translate: 0; rotate: -45deg; }
+:host([data-open]) .lines span:nth-child(2) { opacity: 0; }
+::slotted(a:not([slot])), .wipe .links .list > span {
+  display: block; padding-block: var(--space-3) !important; white-space: nowrap;
+  color: var(--ink-muted) !important; text-decoration: none !important;
+  font: var(--weight-medium) var(--step--1)/1.25 var(--font-body) !important;
+}
+::slotted(a:not([slot]):hover) { color: var(--ink) !important; }
+/* where you are: bolder, darker and with a brushstroke under it, never colour alone */
+::slotted(a[aria-current]), .wipe .links .current { color: var(--ink) !important; font-weight: var(--weight-bold) !important; }
+/* the brushstroke: the same paint engine as <art-stroke>, laid under the current link and
+   painted in from the left each time you arrive in a section */
+.mark {
+  display: none; position: absolute; pointer-events: none; overflow: visible;
+  inset-inline-start: var(--mark-x, 0); inset-block-start: var(--mark-y, 0);
+  inline-size: var(--mark-w, 0); block-size: 0.5rem;
+}
+.mark[data-on] { display: block; }
+/* always the theme's partner pigment, whatever paint the header is wearing */
+.mark .body { fill: var(--art-header-stroke, var(--pigment-partner)); }
+.mark .streak { stroke: var(--surface); }
+.mark .ink { clip-path: inset(-50% 100% -50% 0); }
+.mark[data-painted] .ink { clip-path: inset(-50% 0 -50% 0); transition: clip-path var(--dur-stroke) var(--ease-brush); }
+@media (prefers-reduced-motion: reduce) { .mark .ink { clip-path: none !important; } }
+
+/* The repaint. While a section boundary passes behind the header, the new paint comes up
+   through it as a soft, wet blend, in step with the scroll: from the bottom edge upwards on
+   the way down the page, from the top edge downwards on the way back up.
+   --from and --to are where the blend starts and ends, as fractions of the header's height
+   (old paint above --from, new paint below --to); update() in art-header.js moves them with the scroll.
+   The paints are mixed in OKLCH, so the blend passes through real in-between colours
+   and never through grey. */
+.paint {
+  display: none; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, var(--surface) calc(var(--from) * 100%), var(--fresh) calc(var(--to) * 100%));
+  background: linear-gradient(to bottom in oklch, var(--surface) calc(var(--from) * 100%), var(--fresh) calc(var(--to) * 100%));
+}
+.bar { position: relative; }
+/* The words change colour with the paint behind them. They can't blend the way the paint
+   does: half-faded words on a half-way colour are unreadable. So the bar in the old paint's
+   inks is shown above the middle of the blend and a second coat of it, in the new paint's
+   inks, below it, with only a thin soft seam between the two.
+   The mask sits on the real bar's wordmark, links and menu button; the copy inside .wipe has its own. */
+.paint, .bar, .wipe {
+  --seam-top: calc(((var(--from) + var(--to)) / 2 - 0.06) * 100%);
+  --seam-end: calc(((var(--from) + var(--to)) / 2 + 0.06) * 100%);
+}
+:host([data-repainting]) .bar[part] > :is(.lead, nav, .toggle) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 var(--seam-top), transparent var(--seam-end));
+  mask-image: linear-gradient(to bottom, #000 var(--seam-top), transparent var(--seam-end));
+}
+.wipe {
+  display: none; position: absolute; inset: 0; pointer-events: none; color: var(--ink);
+  -webkit-mask-image: linear-gradient(to bottom, transparent var(--seam-top), #000 var(--seam-end));
+  mask-image: linear-gradient(to bottom, transparent var(--seam-top), #000 var(--seam-end));
+}
+:host([data-repainting]) .paint { display: block; }
+.wipe[data-on] { display: block; }
+::slotted(a:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
+/* the hero's drips, carried along on the bottom edge in the header's paint, with a wet edge:
+   the same paint a shade darker */
+art-drip {
+  position: absolute; inset: calc(100% - 1px) 0 auto; --art-drip-height: var(--art-header-drip, 4rem);
+  --art-drip-wet: color-mix(in oklch, var(--surface), black 16%);
+  /* update() in art-header.js cuts the band of paint off the top, and off the bottom what would
+     hang into the next band */
+  clip-path: inset(var(--cut-top) -1% var(--cut-bottom) -1%);
+}
+
+/* Small screens: the links fold away under a menu button. The bar keeps the wordmark, the
+   actions and the button. The list hangs under the bar, over the page: it takes no room in
+   the layout. If it pushed the page down, closing it after you picked a link would pull the
+   page back up, and the section you asked for would end up behind the header.
+   It is always as tall as its lines and is painted down from the bar: a wipe from its top
+   edge (clip-path), which moves nothing and so costs no layout while it runs. Its lines come
+   up one after another behind the edge of the paint. Closing takes the lines away together
+   and wipes the paint back up. While closed it is hidden for real (visibility), so the links
+   can't be reached with the keyboard or a screen reader. */
+@media (max-width: 48rem) {
+  :host(:not([nofold])) .toggle { display: inline-flex; }
+  :host(:not([nofold])) nav, :host(:not([nofold])) .wipe .links {
+    position: absolute; inset: 100% 0 auto; display: block; padding-inline: var(--gutter);
+    background: var(--surface); box-shadow: 0 1px 0 var(--rule), var(--shadow-lifted);
+    visibility: hidden; clip-path: inset(0 0 100% 0);
+    transition: clip-path var(--dur-wash) var(--ease-brush), visibility 0s var(--dur-wash);
+  }
+  /* open: past its own bottom edge, so the shadow it lies on the page with shows too */
+  :host([data-open]) nav, :host([data-open]) .wipe .links {
+    visibility: visible; clip-path: inset(0 0 -4rem 0);
+    transition: clip-path var(--dur-wash) var(--ease-brush), visibility 0s;
+  }
+  :host(:not([nofold])) .list { flex-direction: column; align-items: flex-start; gap: 0; padding-block: var(--space-1) var(--space-4); overflow: visible; }
+  :host(:not([nofold])) ::slotted(a:not([slot])), :host(:not([nofold])) .wipe .links .list > span { font-size: var(--step-0) !important; padding-block: var(--space-3) !important; }
+  /* an action that folded into the menu: a line of its own under the links, at the start like them */
+  ::slotted([slot="folded"]) { align-self: flex-start; margin-block: var(--space-3) var(--space-1); }
+  /* The lines: gone at once when the menu closes, and laid on one after another when it
+     opens, each a little after the one above it (--art-header-nth is its place in the list;
+     from the eighth on they come together, so a long list isn't long in coming). */
+  :host(:not([nofold])) ::slotted(:not([slot])), ::slotted([slot="folded"]), :host(:not([nofold])) .wipe .links .list > * {
+    opacity: 0; transition: opacity var(--dur-dab) linear;
+  }
+  :host([data-open]) ::slotted(:not([slot])), :host([data-open]) ::slotted([slot="folded"]), :host([data-open]) .wipe .links .list > * {
+    opacity: 1; transition: opacity var(--dur-wash) var(--ease-settle) calc(var(--dur-dab) + min(var(--art-header-nth, 0), 7) * 40ms);
+  }
+  /* The open list covers the bar's bottom edge, so there is nothing for drips to hang from.
+     They go as it comes down, and are back once it has been wiped up again. */
+  .drips { transition: opacity var(--dur-dab) linear var(--dur-wash), visibility 0s var(--dur-wash); }
+  :host([data-open]) .drips { opacity: 0; visibility: hidden; transition: opacity var(--dur-dab) linear, visibility 0s var(--dur-dab); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lines span, nav, .wipe .links, .drips, ::slotted(:not([slot])), ::slotted([slot="folded"]), .wipe .links .list > * { transition: none !important; }
+}

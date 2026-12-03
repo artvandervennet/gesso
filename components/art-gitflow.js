@@ -1,4 +1,17 @@
+// Generated from src/art-gitflow.js and src/art-gitflow.css by scripts/build-components.mjs. Do not edit: change the source and run "npm run components".
 import { paint, roughFilter, rng, seedFrom, ON_WALL, define, reducedMotion } from './brush.js';
+const styles = `art-gitflow { --lane: 2rem; --gutter: calc(var(--lanes, 1) * var(--lane) + 1.5rem); display: block; position: relative; }
+art-gitflow > ol { list-style: none; padding: 0; margin: 0; padding-inline-start: var(--gutter); display: grid; gap: var(--space-8); }
+art-gitflow > ol > li { position: relative; max-inline-size: none; }
+art-gitflow > ol > li > :is(h3, h4) { margin-block: 0.15em 0.2em; }
+art-gitflow > ol > li > p { color: var(--ink-muted); }
+art-gitflow .art-gitflow-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); font-size: var(--step--1); color: var(--ink-muted); }
+art-gitflow .art-gitflow-meta :is(time, .when) { font-weight: var(--weight-bold); color: var(--ink); }
+art-gitflow .art-gitflow-branch { font-family: var(--font-mono); font-size: 0.92em; color: var(--ink-muted); background: none; padding: 0; }
+art-gitflow .art-gitflow-branch::before { content: ""; display: inline-block; inline-size: 0.6em; block-size: 0.6em; margin-inline-end: 0.35em; border-radius: 45% 55% 50% 50%; background: var(--c); vertical-align: 0.02em; }
+art-gitflow > svg { position: absolute; inset-block-start: 0; inset-inline-start: 0; overflow: visible; pointer-events: none; }
+@media (max-width: 40rem) { art-gitflow { --lane: 1.25rem; } }
+`;
 
 /**
  * <art-gitflow> — a timeline drawn as a painted git graph.
@@ -33,19 +46,6 @@ import { paint, roughFilter, rng, seedFrom, ON_WALL, define, reducedMotion } fro
  * Uses light DOM so your own list styles still apply.
  */
 const STYLE_ID = 'art-gitflow-style';
-const css = `
-art-gitflow { --lane: 2rem; --gutter: calc(var(--lanes, 1) * var(--lane) + 1.5rem); display: block; position: relative; }
-art-gitflow > ol { list-style: none; padding: 0; margin: 0; padding-inline-start: var(--gutter); display: grid; gap: var(--space-8); }
-art-gitflow > ol > li { position: relative; max-inline-size: none; }
-art-gitflow > ol > li > :is(h3, h4) { margin-block: 0.15em 0.2em; }
-art-gitflow > ol > li > p { color: var(--ink-muted); }
-art-gitflow .art-gitflow-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); font-size: var(--step--1); color: var(--ink-muted); }
-art-gitflow .art-gitflow-meta :is(time, .when) { font-weight: var(--weight-bold); color: var(--ink); }
-art-gitflow .art-gitflow-branch { font-family: var(--font-mono); font-size: 0.92em; color: var(--ink-muted); background: none; padding: 0; }
-art-gitflow .art-gitflow-branch::before { content: ""; display: inline-block; inline-size: 0.6em; block-size: 0.6em; margin-inline-end: 0.35em; border-radius: 45% 55% 50% 50%; background: var(--c); vertical-align: 0.02em; }
-art-gitflow > svg { position: absolute; inset-block-start: 0; inset-inline-start: 0; overflow: visible; pointer-events: none; }
-@media (max-width: 40rem) { art-gitflow { --lane: 1.25rem; } }
-`;
 
 const f = (n) => Math.round(n * 10) / 10;
 
@@ -54,7 +54,7 @@ class ArtGitflow extends HTMLElement {
 
   connectedCallback() {
     if (!document.getElementById(STYLE_ID)) {
-      const s = document.createElement('style'); s.id = STYLE_ID; s.textContent = css;
+      const s = document.createElement('style'); s.id = STYLE_ID; s.textContent = styles;
       document.head.prepend(s); // prepend so page styles can override
     }
     this.list = this.querySelector(':scope > ol, :scope > ul');

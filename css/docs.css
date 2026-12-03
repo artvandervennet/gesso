@@ -8,6 +8,12 @@
 main h3 { margin-block: var(--space-12) var(--space-3); }
 main p + p { margin-block-start: var(--space-4); }
 
+/* Space above a block that follows something other than a paragraph */
+.space-4-above { margin-block-start: var(--space-4); }
+.space-6-above { margin-block-start: var(--space-6); }
+/* Wide tables scroll sideways on a narrow screen instead of the page */
+.table-scroll { overflow-x: auto; }
+
 /* Principles: a real sequence, so numbered */
 .principles { list-style: none; padding: 0; display: grid; gap: var(--space-8); counter-reset: p; }
 .principles li { counter-increment: p; position: relative; padding-inline-start: 4rem; max-inline-size: calc(64ch + 4rem); }
@@ -25,10 +31,19 @@ main p + p { margin-block-start: var(--space-4); }
 .scale > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); align-items: baseline; gap: var(--space-4); border-block-end: 1px solid var(--rule); padding-block-end: var(--space-3); }
 .scale code { font-size: var(--step--1); color: var(--ink-muted); background: none; padding: 0; }
 .scale span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.scale .step-5 { font: var(--step-5)/1 var(--font-display); }
+.scale .step-4 { font: var(--step-4)/1.1 var(--font-display); }
+.scale .step-3 { font: var(--step-3)/1.2 var(--font-display); }
+.scale .step-2 { font: var(--step-2)/1.2 var(--font-display); }
+.scale .step-1 { font-size: var(--step-1); }
+.scale .step-0 { font-size: var(--step-0); }
+.scale .step--1 { font-size: var(--step--1); }
 
 .fonts { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-6); }
 .fonts > div { border-block-start: 3px solid var(--ink); padding-block-start: var(--space-3); }
 .fonts .sample { font-size: var(--step-3); line-height: 1.1; margin-block: var(--space-2); }
+.fonts .sample.display { font-family: var(--font-display); }
+.fonts .sample.mono { font-family: var(--font-mono); }
 
 .spaces { display: grid; gap: var(--space-2); }
 .spaces > div { display: grid; grid-template-columns: 6rem 1fr; align-items: center; gap: var(--space-4); font-size: var(--step--1); }
@@ -36,7 +51,10 @@ main p + p { margin-block-start: var(--space-4); }
 
 .shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--space-8); }
 .shapes .shape { block-size: 6rem; background: var(--surface-raised); box-shadow: 0 0 0 1px var(--rule); margin-block-end: var(--space-3); }
-.shapes .shape.dab { background: var(--accent); box-shadow: none; }
+.shapes .shape.dab { background: var(--accent); box-shadow: none; border-radius: var(--radius-dab); }
+.shapes .shape.radius-canvas { border-radius: var(--radius-canvas); box-shadow: var(--shadow-card); }
+.shapes .shape.radius-chip { border-radius: var(--radius-chip); box-shadow: 0 0 0 1px var(--rule), var(--shadow-tape); }
+.shapes .shape.radius-round { border-radius: var(--radius-round); box-shadow: 0 0 0 1px var(--rule), var(--shadow-lifted); }
 
 .motion { display: grid; gap: var(--space-4); }
 .motion .track { display: grid; grid-template-columns: 8rem 1fr; gap: var(--space-4); align-items: center; font-size: var(--step--1); }
@@ -53,6 +71,10 @@ main p + p { margin-block-start: var(--space-4); }
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6);
 }
 .demo.stack { display: grid; }
+.demo.end { justify-content: flex-end; }
+/* Components that are as wide as their place get a width to be shown at */
+.demo > art-swatch { inline-size: 14rem; }
+.demo > art-railnav { inline-size: 15rem; }
 .demo + pre { border-start-start-radius: 0; border-start-end-radius: 0; border-block-start: 0; margin-block-end: var(--space-4); font-size: var(--step--1); }
 .demo .big { font: var(--step-3)/1.3 var(--font-display); }
 .demo .card-grid { inline-size: 100%; }
@@ -110,6 +132,8 @@ details.api td:first-child code { white-space: nowrap; }
 .tstyle { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) minmax(0, 17rem); gap: var(--space-4); align-items: baseline; padding-block: var(--space-4); border-block-end: 1px solid var(--rule); }
 .tstyle code { font-size: var(--step--1); background: none; padding: 0; }
 .tsample { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The two largest styles are capped so they fit the row */
+.tsample .capped { font-size: min(var(--step-4), 3.4rem); }
 .tspec { font-size: var(--step--1); color: var(--ink-muted); line-height: 1.45; }
 @media (max-width: 52rem) { .tstyle { grid-template-columns: 1fr; gap: var(--space-1); } .tsample { white-space: normal; } }
 

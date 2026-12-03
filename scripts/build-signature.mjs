@@ -2,8 +2,9 @@
 // Usage: node scripts/build-signature.mjs
 //
 // Reads the letters of the name, the ten digits and the apostrophe out of Kristi and writes
-// them to components/signature-ink.js as SVG paths. A font that is late, blocked or missing
-// then can't change the signature into another hand.
+// them to src/signature-ink.js as SVG paths. A font that is late, blocked or missing
+// then can't change the signature into another hand. The file reaches components/ with the
+// other scripts: run scripts/build-components.mjs after this ("npm run signature" does both).
 //
 // It lays the letters out by their advance widths alone. That is right for this name and for
 // every year: Kristi kerns none of these pairs and has no ligature for them (checked with
@@ -205,5 +206,5 @@ ${Object.entries(glyphs).map(([ch, [adv, d]]) => `    ${JSON.stringify(ch)}: [${
   },
 };
 `;
-writeFileSync(join(root, 'components/signature-ink.js'), out);
-console.log(`signature: "${NAME}" is ${width} units wide, ${out.length} bytes in components/signature-ink.js`);
+writeFileSync(join(root, 'src/signature-ink.js'), out);
+console.log(`signature: "${NAME}" is ${width} units wide, ${out.length} bytes in src/signature-ink.js`);

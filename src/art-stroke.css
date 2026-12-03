@@ -1,0 +1,13 @@
+:host { position: relative; display: inline; isolation: isolate; }
+svg {
+  position: absolute; z-index: -1; pointer-events: none; overflow: visible;
+  inset-inline: -0.12em; inline-size: calc(100% + 0.24em);
+}
+:host([variant="underline"]) svg, :host(:not([variant])) svg { inset-block-end: var(--art-stroke-offset, -0.28em); block-size: var(--art-stroke-size, 0.38em); }
+:host([variant="highlight"]) svg { inset-block: 0.12em -0.04em; block-size: auto; inset-inline: -0.25em; inline-size: calc(100% + 0.5em); }
+:host([variant="strike"]) svg { inset-block-start: 0.48em; block-size: 0.22em; z-index: 1; opacity: 0.85; }
+.paint { clip-path: inset(0 100% 0 0); }
+:host(:not([animate])) .paint, :host([data-painted]) .paint { clip-path: inset(0 0 0 0); }
+:host([data-painted]) .paint { transition: clip-path var(--dur-stroke) var(--ease-brush); }
+:host([variant="highlight"]) .paint { opacity: var(--art-stroke-highlight-opacity, 0.55); }
+@media (prefers-reduced-motion: reduce) { .paint { clip-path: none !important; } }

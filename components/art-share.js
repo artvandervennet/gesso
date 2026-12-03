@@ -1,4 +1,21 @@
+// Generated from src/art-share.js and src/art-share.css by scripts/build-components.mjs. Do not edit: change the source and run "npm run components".
 import { sheet, define } from './brush.js';
+const styles = `:host { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.status { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.manual { flex: 1 1 100%; display: grid; gap: var(--space-1); }
+.manual[hidden] { display: none; }
+label { font-weight: var(--weight-medium); }
+input {
+  box-sizing: border-box; inline-size: 100%; min-block-size: 2.75rem;
+  font: inherit; color: inherit;
+  background: var(--surface-raised);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-chip);
+  padding: var(--space-2) var(--space-3);
+  text-overflow: ellipsis;
+}
+input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+`;
 
 /**
  * <art-share> — makes a button share a link. Where the browser has a share sheet (phones,
@@ -52,23 +69,7 @@ import { sheet, define } from './brush.js';
  *   manual   the block with the field to copy by hand
  *   address  the field in it
  */
-const css = sheet(`
-  :host { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-  .status { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .manual { flex: 1 1 100%; display: grid; gap: var(--space-1); }
-  .manual[hidden] { display: none; }
-  label { font-weight: var(--weight-medium); }
-  input {
-    box-sizing: border-box; inline-size: 100%; min-block-size: 2.75rem;
-    font: inherit; color: inherit;
-    background: var(--surface-raised);
-    border: 1.5px solid var(--rule-strong);
-    border-radius: var(--radius-chip);
-    padding: var(--space-2) var(--space-3);
-    text-overflow: ellipsis;
-  }
-  input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-`);
+const css = sheet(styles);
 
 // How long the button says "copied".
 const COPIED_MS = 3000;

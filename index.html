@@ -76,7 +76,7 @@
 
         <h3>The three pigments</h3>
         <div class="swatches" id="theme-swatches"></div>
-        <p class="muted" style="margin-block-start:var(--space-4)">Each pigment also comes as <code>-light</code>, the version that reads on the deep paint, and <code>-wash</code>, thinned for tinted areas. Names and codes follow the Colour Index printed on paint tubes.</p>
+        <p class="muted space-4-above">Each pigment also comes as <code>-light</code>, the version that reads on the deep paint, and <code>-wash</code>, thinned for tinted areas. Names and codes follow the Colour Index printed on paint tubes.</p>
 
         <h3>Section paints</h3>
         <p>Every section of a page gets its own background. The eight paints walk the colour wheel from the brand, through the partner, to the complement, alternating a light and a deeper tint, so no two sections repeat, every drip stands out on the section below, and they still read as one family. The deep paint is the brand itself: a page opens and closes with it.</p>
@@ -85,11 +85,11 @@
           <div data-paint="1"><code>1</code></div><div data-paint="2"><code>2</code></div><div data-paint="3"><code>3</code></div><div data-paint="4"><code>4</code></div>
           <div data-paint="5"><code>5</code></div><div data-paint="6"><code>6</code></div><div data-paint="7"><code>7</code></div><div data-paint="8"><code>8</code></div>
         </div>
-        <p class="muted" style="margin-block-start:var(--space-4)">Use them in order. A page with more than eight sections starts again at 1.</p>
+        <p class="muted space-4-above">Use them in order. A page with more than eight sections starts again at 1.</p>
 
         <h3>Brand shades</h3>
         <p>The greys are shades of the brand colour, from gesso white down to near black, so they sit quietly next to it. 600 is the brand itself.</p>
-        <div class="swatches small" style="margin-block-start:var(--space-6)">
+        <div class="swatches small space-6-above">
           <art-swatch size="s" token="--neutral-50" name="50" code="Gesso"></art-swatch>
           <art-swatch size="s" token="--neutral-100" name="100"></art-swatch>
           <art-swatch size="s" token="--neutral-200" name="200"></art-swatch>
@@ -105,7 +105,7 @@
 
         <h3>Roles</h3>
         <p>Components use roles, never pigments directly, so a theme or a paint can change without touching a component. These are the values for the current theme, on this section's paint.</p>
-        <div style="overflow-x:auto;margin-block-start:var(--space-4)">
+        <div class="table-scroll space-4-above">
           <table class="roles">
             <thead><tr><th scope="col">Role</th><th scope="col">Use it for</th><th scope="col">Now</th></tr></thead>
             <tbody>
@@ -132,7 +132,7 @@
         <h3 id="dark">Light and dark</h3>
         <p>Every theme comes in two schemes. After dark the paints keep their hues and go deep, the ink turns gesso white, and each pigment is lifted until it reads again. The deep paint is the brand in both, so the header and hero look the same day and night. Every pairing is contrast-checked in both schemes.</p>
         <p>A page is light unless it asks. Set the scheme on <code>&lt;html&gt;</code>:</p>
-        <div style="overflow-x:auto">
+        <div class="table-scroll">
           <table>
             <thead><tr><th scope="col">On <code>&lt;html&gt;</code></th><th scope="col">Result</th></tr></thead>
             <tbody>
@@ -142,7 +142,7 @@
             </tbody>
           </table>
         </div>
-        <p style="margin-block-start:var(--space-4)">The switch in this page's header is <code>&lt;art-scheme&gt;</code>. Try it.</p>
+        <p class="space-4-above">The switch in this page's header is <code>&lt;art-scheme&gt;</code>. Try it.</p>
         <p>A colour that changes after dark is one value, <code>light-dark(light, dark)</code>, and the page's <code>color-scheme</code> picks which of the two it is. That needs Chrome 123, Firefox 120 or Safari 17.5. An older browser gets the light colours, which come first in the theme file, and stays light whatever <code>&lt;html&gt;</code> asks.</p>
         <p>In CSS, <code>var(--ink)</code> works wherever a colour does. A script that reads the token gets the whole <code>light-dark(…)</code>, which a canvas won't paint with. Ask for the colour the element really has: <code>colourOf(canvas, '--ink')</code>, from <code>components/brush.js</code>.</p>
 
@@ -171,7 +171,7 @@
         <div class="fonts">
           <div>
             <p class="muted">Display, <code>--font-display</code></p>
-            <p class="sample" style="font-family:var(--font-display)">Young Serif</p>
+            <p class="sample display">Young Serif</p>
             <p>Headings and the wordmark. One weight, used big. Never below <code>--step-1</code>.</p>
           </div>
           <div>
@@ -181,21 +181,21 @@
           </div>
           <div>
             <p class="muted">Mono, <code>--font-mono</code></p>
-            <p class="sample" style="font-family:var(--font-mono)">Hyperlegible Mono</p>
+            <p class="sample mono">Hyperlegible Mono</p>
             <p>Code, commit hashes and branch names. Never for labels or decoration.</p>
           </div>
         </div>
 
         <h3>Scale</h3>
         <p>A major third (×1.25) from an 18px body that grows with the viewport. Headings set their own leading; body text sits at 1.6 with a 68-character measure.</p>
-        <div class="scale" style="margin-block-start:var(--space-6)">
-          <div><code>--step-5</code><span style="font:var(--step-5)/1 var(--font-display)">Gesso</span></div>
-          <div><code>--step-4</code><span style="font:var(--step-4)/1.1 var(--font-display)">Section heading</span></div>
-          <div><code>--step-3</code><span style="font:var(--step-3)/1.2 var(--font-display)">Feature heading</span></div>
-          <div><code>--step-2</code><span style="font:var(--step-2)/1.2 var(--font-display)">Canvas title</span></div>
-          <div><code>--step-1</code><span style="font-size:var(--step-1)">Lead text and intros</span></div>
-          <div><code>--step-0</code><span style="font-size:var(--step-0)">Body text you read for a while</span></div>
-          <div><code>--step--1</code><span style="font-size:var(--step--1)">Meta lines, captions, tags</span></div>
+        <div class="scale space-6-above">
+          <div><code>--step-5</code><span class="step-5">Gesso</span></div>
+          <div><code>--step-4</code><span class="step-4">Section heading</span></div>
+          <div><code>--step-3</code><span class="step-3">Feature heading</span></div>
+          <div><code>--step-2</code><span class="step-2">Canvas title</span></div>
+          <div><code>--step-1</code><span class="step-1">Lead text and intros</span></div>
+          <div><code>--step-0</code><span class="step-0">Body text you read for a while</span></div>
+          <div><code>--step--1</code><span class="step--1">Meta lines, captions, tags</span></div>
         </div>
 
         <h3>Text styles</h3>
@@ -203,12 +203,12 @@
         <div class="tstyles">
           <div class="tstyle">
             <div class="tname"><code>.text-wordmark</code></div>
-            <div class="tsample"><span class="text-wordmark" style="font-size:min(var(--step-4), 3.4rem)">Gesso</span></div>
+            <div class="tsample"><span class="text-wordmark capped">Gesso</span></div>
             <div class="tspec">Young Serif, regular, 72–208px, line height 0.9, tracking -0.045em <span class="muted">(shown smaller)</span><br>The site name in the hero. Once per page.</div>
           </div>
           <div class="tstyle">
             <div class="tname"><code>.text-heading-1</code></div>
-            <div class="tsample"><span class="text-heading-1" style="font-size:min(var(--step-4), 3.4rem)">Art Van der Vennet</span></div>
+            <div class="tsample"><span class="text-heading-1 capped">Art Van der Vennet</span></div>
             <div class="tspec">Young Serif, regular, 48–102.4px, line height 1.05, tracking -0.025em <span class="muted">(shown smaller)</span><br>Page titles.</div>
           </div>
           <div class="tstyle">
@@ -291,10 +291,10 @@
 
         <h3>Radius and depth</h3>
         <div class="shapes">
-          <div><div class="shape" style="border-radius:var(--radius-canvas);box-shadow:var(--shadow-card)"></div><code>--radius-canvas</code><p class="muted">Stretched canvas: nearly square, with a painted edge as its shadow.</p></div>
-          <div><div class="shape" style="border-radius:var(--radius-chip);box-shadow:0 0 0 1px var(--rule),var(--shadow-tape)"></div><code>--radius-chip</code><p class="muted">Paint chips and inputs.</p></div>
-          <div><div class="shape dab" style="border-radius:var(--radius-dab)"></div><code>--radius-dab</code><p class="muted">Buttons. A dab of paint is never a perfect pill.</p></div>
-          <div><div class="shape" style="border-radius:var(--radius-round);box-shadow:0 0 0 1px var(--rule),var(--shadow-lifted)"></div><code>--radius-round</code><p class="muted">Paint wells and toggles only.</p></div>
+          <div><div class="shape radius-canvas"></div><code>--radius-canvas</code><p class="muted">Stretched canvas: nearly square, with a painted edge as its shadow.</p></div>
+          <div><div class="shape radius-chip"></div><code>--radius-chip</code><p class="muted">Paint chips and inputs.</p></div>
+          <div><div class="shape dab"></div><code>--radius-dab</code><p class="muted">Buttons. A dab of paint is never a perfect pill.</p></div>
+          <div><div class="shape radius-round"></div><code>--radius-round</code><p class="muted">Paint wells and toggles only.</p></div>
         </div>
 
         </div>
@@ -346,7 +346,7 @@
         <h3>The rail fills in</h3>
         <p>As you scroll, paint runs down the navigation's lane to the section you're in. Dabs you pass fill in, and the current one swells and gets a ring. Select a section here to see it:</p>
         <div class="demo">
-          <art-railnav id="rail-demo" label="Rail animation demo" style="inline-size:15rem">
+          <art-railnav id="rail-demo" label="Rail animation demo">
             <a href="#rail-demo-a">Sketch</a>
             <a href="#rail-demo-b">Underpainting</a>
             <a href="#rail-demo-c">Glazing</a>
@@ -368,7 +368,7 @@
         </div>
 
         <h3>Every animation</h3>
-        <div style="overflow-x:auto">
+        <div class="table-scroll">
           <table>
             <thead><tr><th scope="col">Animation</th><th scope="col">Trigger</th><th scope="col">What moves</th><th scope="col">Timing</th><th scope="col">With reduced motion</th></tr></thead>
             <tbody>
@@ -398,8 +398,8 @@
           <div class="track"><code>--ease-drip</code><div class="lane"><span style="--e:var(--ease-drip)"></span></div></div>
           <div class="track"><code>--ease-settle</code><div class="lane"><span style="--e:var(--ease-settle)"></span></div></div>
         </div>
-        <p style="margin-block-start:var(--space-4)"><art-button variant="secondary" size="s" nodrip><button type="button" id="motion-play">Play the curves</button></art-button></p>
-        <table style="margin-block-start:var(--space-6)">
+        <p class="space-4-above"><art-button variant="secondary" size="s" nodrip><button type="button" id="motion-play">Play the curves</button></art-button></p>
+        <table class="space-6-above">
           <thead><tr><th scope="col">Token</th><th scope="col">Value</th><th scope="col">Use it for</th></tr></thead>
           <tbody>
             <tr><td><code>--dur-dab</code></td><td>140ms</td><td>Hover and press feedback</td></tr>
@@ -464,7 +464,7 @@
         <h3 id="c-swatch">art-swatch</h3>
         <p>A paint chip that documents a colour token: its hex value, its contrast with the page and with ink, and a copy action.</p>
         <div class="demo" data-code>
-          <div style="inline-size:14rem"><art-swatch token="--pigment-complement" name="Complement" code="the third pigment"></art-swatch></div>
+          <art-swatch token="--pigment-complement" name="Complement" code="the third pigment"></art-swatch>
         </div>
         <details class="api"><summary>Attributes</summary>
           <table><tbody>
@@ -616,7 +616,7 @@
         <h3 id="c-railnav">art-railnav</h3>
         <p>Section navigation drawn as a git branch, like the timeline it was inspired by. A painted lane runs beside the links with a dab per section: sections you've passed are filled, the one you're in is bigger with a ring, the ones ahead are hollow. Use it inside a page, for a long article or a set of steps; the page's own navigation is <code>&lt;art-header&gt;</code>.</p>
         <div class="demo" data-code>
-          <art-railnav label="Example sections" style="inline-size:15rem">
+          <art-railnav label="Example sections">
             <a href="#c-stroke">Strokes</a>
             <a href="#c-button">Buttons</a>
             <a href="#c-canvas">Canvases</a>
@@ -659,7 +659,7 @@
         <h3 id="c-signature">art-signature</h3>
         <p>Your tag, like the signature in the corner of a painting. It goes in the footer of every page, once, bottom right, and signs itself as the footer comes into view.</p>
         <p>The name and the year are drawn from the outlines of the handwriting, not set in a font, so the signature is the same on every site and in every browser, also where the fonts are late or blocked. Another name than Art Van der Vennet is set in Kristi and does need the font.</p>
-        <div class="demo" data-code style="justify-content:flex-end">
+        <div class="demo end" data-code>
           <art-signature year="2026">Art Van der Vennet</art-signature>
         </div>
         <details class="api"><summary>Attributes</summary>
@@ -792,7 +792,7 @@
         <div class="section-body">
 
         <h3>What's in the kit</h3>
-        <div style="overflow-x:auto">
+        <div class="table-scroll">
           <table>
             <thead><tr><th scope="col">Folder</th><th scope="col">Contents</th></tr></thead>
             <tbody>
@@ -828,7 +828,7 @@
         <p>Content inside a section stays within 68 characters per line; canvases, demos and the gitflow can go wider.</p>
 
         <h3>Grid and breakpoints</h3>
-        <div style="overflow-x:auto">
+        <div class="table-scroll">
           <table>
             <thead><tr><th scope="col">Frame</th><th scope="col">Width</th><th scope="col">Columns</th><th scope="col">Margin and gap</th><th scope="col">Type sizes</th></tr></thead>
             <tbody>
@@ -838,7 +838,7 @@
             </tbody>
           </table>
         </div>
-        <p style="margin-block-start:var(--space-4)">Content never grows past 1280px. Type sizes scale smoothly between the mobile and desktop values, so designing both ends is enough. Space vertically with the spacing tokens only: <code>space-16</code> between sections, <code>space-4</code> under a heading, <code>space-8</code> between list items.</p>
+        <p class="space-4-above">Content never grows past 1280px. Type sizes scale smoothly between the mobile and desktop values, so designing both ends is enough. Space vertically with the spacing tokens only: <code>space-16</code> between sections, <code>space-4</code> under a heading, <code>space-8</code> between list items.</p>
 
         <h3>Rules to design by</h3>
         <div class="dodont">
@@ -926,7 +926,7 @@
     &lt;art-signature year="2026"&gt;…&lt;/art-signature&gt;
   &lt;/div&gt;
 &lt;/footer&gt;</code></pre>
-        <div style="overflow-x:auto">
+        <div class="table-scroll">
           <table>
             <thead><tr><th scope="col">Class</th><th scope="col">What it is</th></tr></thead>
             <tbody>
@@ -950,7 +950,7 @@
             </tbody>
           </table>
         </div>
-        <p style="margin-block-start:var(--space-4)">Everything in it sits in the cascade layer <code>gesso.layout</code>, so a project's own styles override it without extra specificity.</p>
+        <p class="space-4-above">Everything in it sits in the cascade layer <code>gesso.layout</code>, so a project's own styles override it without extra specificity.</p>
         <h3>Write styles with Sass</h3>
         <p>Projects that use Sass get the tokens as functions and the breakpoints as mixins. A token that doesn't exist fails the build: <code>space(5)</code> is an error, because the 4px grid has no step 5.</p>
 <pre><code>@use '@vandervennet/gesso/scss' as *;
@@ -966,7 +966,7 @@
     @include from(wide) { padding: space(8); }
   }
 }</code></pre>
-        <div style="overflow-x:auto">
+        <div class="table-scroll">
           <table>
             <thead><tr><th scope="col">Breakpoint</th><th scope="col">Width</th><th scope="col">What changes</th></tr></thead>
             <tbody>
@@ -1017,42 +1017,6 @@ git push --follow-tags</code></pre>
     </div>
   </footer>
 
-  <script>
-    // Show each demo's markup underneath it, captured before the components upgrade.
-    for (const demo of document.querySelectorAll('.demo[data-code]')) {
-      const lines = demo.innerHTML.replace(/^\n+|\s+$/g, '').split('\n');
-      const indent = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length));
-      const pre = document.createElement('pre');
-      const code = document.createElement('code');
-      code.textContent = lines.map((l) => l.slice(indent)).join('\n').replace(/=""/g, '');
-      pre.append(code);
-      if (lines.length > 24) {
-        const d = document.createElement('details'); d.className = 'api';
-        d.innerHTML = '<summary>Show the markup</summary>'; d.append(pre); demo.after(d);
-      } else demo.after(pre);
-    }
-    // Play the motion curves on request.
-    document.getElementById('motion-play').addEventListener('click', () => {
-      const m = document.getElementById('motion-demo');
-      m.removeAttribute('data-play'); void m.offsetWidth; m.setAttribute('data-play', '');
-    });
-    // Animation demos: run the drip again, pick a chip.
-    document.getElementById('drip-replay').addEventListener('click', () => document.getElementById('drip-demo').replay());
-    const rail = document.getElementById('rail-demo');
-    rail.querySelectorAll('a').forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); rail.select(i); }));
-    customElements.whenDefined('art-railnav').then(() => requestAnimationFrame(() => rail.select(0)));
-    // Pigment chips follow the chosen theme.
-    import('./components/themes.js').then(({ THEMES }) => {
-      const box = document.getElementById('theme-swatches');
-      const roles = { brand: 'the brand', partner: 'the partner', complement: 'the complement' };
-      const draw = () => {
-        const id = document.documentElement.dataset.theme || THEMES[0].id;
-        const t = THEMES.find((x) => x.id === id) || THEMES[0];
-        box.innerHTML = Object.entries(roles).map(([k, r]) => `<art-swatch token="--pigment-${k}" name="${t.pigments[k].name}" code="${t.pigments[k].code}, ${r}"></art-swatch>`).join('');
-      };
-      draw();
-      document.addEventListener('gesso:themechange', draw);
-    });
-  </script>
+  <script src="js/docs.js"></script>
 </body>
 </html>
