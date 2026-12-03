@@ -1,0 +1,36 @@
+# What a pull request must keep true, checked with `npm run check`:
+#
+# - every colour pairing, paint and theme passes the contrast check;
+# - components/ is what src/ builds. A component is written in src/, as a script and a
+#   stylesheet, and `npm run components` builds the scripts in components/ that a project
+#   loads. Those are committed, because Gesso is installed straight from git. A change to src/
+#   without its build would put the old component in the next release, and so on the sites.
+#
+# The scripts need nothing but Node, so nothing is installed.
+
+name: Check
+
+on:
+  pull_request:
+
+# a newer push to the same pull request makes the older run pointless
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Contrast and components
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - run: npm run check

@@ -296,7 +296,7 @@ npm run tokens   # tokens.json + themes.json → css/core.css, css/themes/*.css,
 npm run check    # contrast check for every pairing, paint and theme; exits 1 below WCAG AA, or when components/ is out of date
 ```
 
-Put `npm run check` in CI.
+The Check workflow (`.github/workflows/check.yml`) runs `npm run check` on every pull request.
 
 ### Changing the signature
 
