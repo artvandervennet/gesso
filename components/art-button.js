@@ -33,7 +33,11 @@ const styles = `:host { display: inline-block; position: relative; vertical-alig
 :host([size="s"]) ::slotted(*) { min-block-size: 2.25rem; padding: var(--space-1) var(--space-4) !important; font-size: var(--step--1) !important; }
 :host([size="l"]) ::slotted(*) { min-block-size: 3.25rem; padding: var(--space-3) var(--space-8) !important; font-size: var(--step-1) !important; }
 
-/* The button never moves. On hover or focus, paint spreads from the centre until it's full. */
+/* The button never moves. On hover or keyboard focus, paint spreads from the centre until it's
+   full. A click leaves the focus on the button too, and so does a dialog that closes and hands
+   the focus back: that focus fills nothing, or the button would stay filled until the next click
+   somewhere else. So the fill follows :focus-visible, the focus the outline shows. A :host() rule
+   can't see that on the element in the slot, so the script says it with data-keyfocus. */
 .paint { position: absolute; inset: 0; z-index: 0; border-radius: var(--radius-dab); overflow: hidden; background: var(--base); box-shadow: inset 0 0 0 2px var(--ring); pointer-events: none; }
 /* The paint is one coat, cut to the two dabs by a mask, so that a paint you can see through
    is no darker where they overlap. The dabs grow from nothing.
@@ -48,8 +52,8 @@ const styles = `:host { display: inline-block; position: relative; vertical-alig
   -webkit-mask-size: 0 0; mask-size: 0 0;
   transition: -webkit-mask-size calc(var(--dur-wash) * 1.25) var(--ease-brush), mask-size calc(var(--dur-wash) * 1.25) var(--ease-brush);
 }
-:host(:hover:not([data-disabled])) .blob, :host(:focus-within:not([data-disabled])) .blob { -webkit-mask-size: var(--spread) var(--spread); mask-size: var(--spread) var(--spread); }
-:host(:hover:not([data-disabled])) ::slotted(*), :host(:focus-within:not([data-disabled])) ::slotted(*) { color: var(--ink-fill) !important; transition-delay: calc(var(--dur-wash) * 0.45); }
+:host(:hover:not([data-disabled])) .blob, :host([data-keyfocus]:not([data-disabled])) .blob { -webkit-mask-size: var(--spread) var(--spread); mask-size: var(--spread) var(--spread); }
+:host(:hover:not([data-disabled])) ::slotted(*), :host([data-keyfocus]:not([data-disabled])) ::slotted(*) { color: var(--ink-fill) !important; transition-delay: calc(var(--dur-wash) * 0.45); }
 
 /* primary: the brand pigment, deepening from the centre */
 /* secondary: an outline that fills with the brand pigment */
@@ -83,7 +87,7 @@ const styles = `:host { display: inline-block; position: relative; vertical-alig
         background-size calc(var(--dur-wash) * 1.25) var(--ease-brush);
     }
     :host([variant="secondary"]:not([data-emoji]):hover:not([data-disabled])) ::slotted(*),
-    :host([variant="secondary"]:not([data-emoji]):focus-within:not([data-disabled])) ::slotted(*) {
+    :host([variant="secondary"]:not([data-emoji])[data-keyfocus]:not([data-disabled])) ::slotted(*) {
       background-size: var(--spread) var(--spread) !important;
       transition-delay: calc(var(--dur-wash) * 0.45), calc(var(--dur-wash) * 0.45), 0s;
     }
@@ -108,7 +112,7 @@ const styles = `:host { display: inline-block; position: relative; vertical-alig
 :host([variant="secondary"]) .dab-press, :host([variant="quiet"]) .dab-press { background: var(--accent); opacity: 0.16; }
 @keyframes art-press { 0% { transform: scale(0); opacity: 0.32; } 55% { opacity: 0.26; } 100% { transform: scale(var(--s, 20)); opacity: 0; } }
 /* Two drips of the button's paint, drawn by the brush engine like every other drip in
-   Gesso. Each hangs behind a shutter that opens downwards on hover or focus. */
+   Gesso. Each hangs behind a shutter that opens downwards on hover or keyboard focus. */
 .drips { position: absolute; inset: calc(100% - 2px) 0 auto; block-size: 0; pointer-events: none; }
 .drip {
   position: absolute; inset-block-start: 0; left: var(--x); overflow: visible;
@@ -116,7 +120,7 @@ const styles = `:host { display: inline-block; position: relative; vertical-alig
   transition: clip-path var(--dur-dab) var(--ease-brush);
 }
 .drip path { fill: var(--fill); }
-:host(:hover:not([data-disabled])) .drip, :host(:focus-within:not([data-disabled])) .drip {
+:host(:hover:not([data-disabled])) .drip, :host([data-keyfocus]:not([data-disabled])) .drip {
   clip-path: inset(0 -6px -8px -6px);
   transition: clip-path var(--dur-drip) var(--ease-drip) var(--delay);
 }
@@ -179,6 +183,12 @@ class ArtButton extends HTMLElement {
     };
     if (el) new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['disabled', 'aria-disabled'], childList: true, characterData: true, subtree: true });
     sync();
+    // Focus from the keyboard fills the button as hover does; focus a click left behind doesn't.
+    // A key pressed on a button that a click focused shows the outline from then on, so ask again.
+    const keyfocus = () => this.toggleAttribute('data-keyfocus', !!this.querySelector(':focus-visible'));
+    this.addEventListener('focusin', keyfocus);
+    this.addEventListener('keyup', keyfocus);
+    this.addEventListener('focusout', () => this.removeAttribute('data-keyfocus'));
     this.addEventListener('pointerdown', (e) => this.press(e));
     this.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') this.press(); });
   }

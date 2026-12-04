@@ -56,6 +56,12 @@ class ArtButton extends HTMLElement {
     };
     if (el) new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['disabled', 'aria-disabled'], childList: true, characterData: true, subtree: true });
     sync();
+    // Focus from the keyboard fills the button as hover does; focus a click left behind doesn't.
+    // A key pressed on a button that a click focused shows the outline from then on, so ask again.
+    const keyfocus = () => this.toggleAttribute('data-keyfocus', !!this.querySelector(':focus-visible'));
+    this.addEventListener('focusin', keyfocus);
+    this.addEventListener('keyup', keyfocus);
+    this.addEventListener('focusout', () => this.removeAttribute('data-keyfocus'));
     this.addEventListener('pointerdown', (e) => this.press(e));
     this.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') this.press(); });
   }
