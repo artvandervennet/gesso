@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.3
+
+### Patch Changes
+
+- d242982: An `<art-button>` no longer stays filled after a click. It filled whenever the focus was in it, and a click leaves the focus there, as does a dialog that closes and hands the focus back to the button that opened it, so the button looked hovered until the next click somewhere else. It now fills on hover and on keyboard focus (`:focus-visible`), the focus that also shows the outline.
+- 6d7e5ab: `<art-header>` now carries the hero's own drips when the hero's `<art-drip>` has no `seed` or no `count`. It gave its copy a seed and a count of its own ("header", 9) in that case, so other drips hung under the header than under the hero: more of them, in other places. A hero drip with both attributes was already copied right.
+
 ## 1.10.2
 
 ### Patch Changes
