@@ -744,8 +744,15 @@ class ArtHeader extends HTMLElement {
     const drip = document.createElement('art-drip');
     drip.setAttribute('flush', '');
     drip.setAttribute('pigment', '--surface');
-    drip.setAttribute('seed', carried ? seed : `${seed}-${under}`);
-    drip.setAttribute('count', source?.getAttribute('count') ?? this.getAttribute('drips') ?? '9');
+    if (carried) {
+      // The very same drips: what the hero's <art-drip> says, and nothing where it says nothing,
+      // so both fall back on the same seed and the same count. A hero drip without a seed or a
+      // count used to get the header's own ("header", 9) here, and other drips hung there.
+      for (const name of ['seed', 'count']) if (source.hasAttribute(name)) drip.setAttribute(name, source.getAttribute(name));
+    } else {
+      drip.setAttribute('seed', `${seed}-${under}`);
+      drip.setAttribute('count', source?.getAttribute('count') ?? this.getAttribute('drips') ?? '9');
+    }
     if (this.#tall) drip.style.setProperty('--art-drip-height', `${this.#tall}px`);
     if (!carried || source.hasAttribute('stagger')) drip.setAttribute('stagger', '');
     if (carried) drip.style.setProperty('--art-drip-elapsed', `${((performance.now() - (source.startedAt ?? 0)) / 1000).toFixed(2)}s`);
