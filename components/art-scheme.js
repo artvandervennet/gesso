@@ -7,7 +7,10 @@ button {
   min-block-size: 2.75rem; padding-inline: var(--space-2);
   color: var(--ink); font: var(--weight-medium) var(--step--1)/1 var(--font-body);
   border-radius: var(--radius-chip);
+  -webkit-user-select: none; user-select: none; touch-action: manipulation;
 }
+/* pressed, before the word changes */
+button:active { opacity: 0.6; }
 button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 /* a dab of paint that shows the scheme: hollow for light, full for dark, half for the system */
 .dab {

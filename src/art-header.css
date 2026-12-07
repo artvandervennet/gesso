@@ -4,7 +4,7 @@
 .bar {
   display: flex; align-items: center; column-gap: var(--space-6);
   min-block-size: var(--art-header-height, 3.5rem);
-  max-inline-size: var(--canvas-max); margin-inline: auto; padding-inline: var(--gutter);
+  max-inline-size: var(--canvas-max); margin-inline: auto; padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
 }
 /* The wordmark, the links and the menu button are as tall as the bar, so the repaint's seam
    (a mask on each of them) runs through all three at the same height. */
@@ -32,8 +32,13 @@
 /* The hero's title flying up to become the wordmark (see fly() in art-header.js): the wordmark comes in as
    the title lands, and until then it is hidden for real, so it can't take keyboard focus. */
 ::slotted([slot="wordmark"]), .wipe .wordmark { opacity: var(--wordmark-in, 1) !important; }
+/* pressed */
+::slotted([slot="wordmark"]:active) { opacity: calc(var(--wordmark-in, 1) * 0.6) !important; }
 :host([data-wordmark-away]) ::slotted([slot="wordmark"]), :host([data-wordmark-away]) .wipe .wordmark { visibility: hidden !important; }
 nav, .wipe .links { min-inline-size: 0; }
+/* nav is a flex box and this is its one item: unless it may shrink too, a list wider than the
+   bar widens the page (a phone on its side, a small tablet) and never scrolls */
+.fold { min-inline-size: 0; }
 .list {
   display: flex; gap: var(--space-2) clamp(var(--space-3), 3vw, var(--space-8));
   overflow-x: auto; scrollbar-width: none;
@@ -44,7 +49,9 @@ nav, .wipe .links { min-inline-size: 0; }
   min-block-size: 2.75rem; padding: 0 var(--space-1); margin-inline-end: calc(-1 * var(--space-1));
   border: 0; background: none; color: var(--ink); cursor: pointer;
   font: var(--weight-medium) var(--step--1)/1 var(--font-body);
+  -webkit-user-select: none; user-select: none; touch-action: manipulation;
 }
+.toggle:active { opacity: 0.6; }
 .toggle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 .lines { position: relative; inline-size: 1.25rem; block-size: 1rem; }
 .lines span {
@@ -64,7 +71,9 @@ nav, .wipe .links { min-inline-size: 0; }
   color: var(--ink-muted) !important; text-decoration: none !important;
   font: var(--weight-medium) var(--step--1)/1.25 var(--font-body) !important;
 }
-::slotted(a:not([slot]):hover) { color: var(--ink) !important; }
+/* hover where a pointer hovers; on a phone, which leaves :hover on what was tapped, the press */
+@media (hover: hover) and (pointer: fine) { ::slotted(a:not([slot]):hover) { color: var(--ink) !important; } }
+::slotted(a:not([slot]):active) { color: var(--ink) !important; }
 /* where you are: bolder, darker and with a brushstroke under it, never colour alone */
 ::slotted(a[aria-current]), .wipe .links .current { color: var(--ink) !important; font-weight: var(--weight-bold) !important; }
 /* the brushstroke: the same paint engine as <art-stroke>, laid under the current link and
@@ -139,7 +148,7 @@ art-drip {
 @media (max-width: 48rem) {
   :host(:not([nofold])) .toggle { display: inline-flex; }
   :host(:not([nofold])) nav, :host(:not([nofold])) .wipe .links {
-    position: absolute; inset: 100% 0 auto; display: block; padding-inline: var(--gutter);
+    position: absolute; inset: 100% 0 auto; display: block; padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
     background: var(--surface); box-shadow: 0 1px 0 var(--rule), var(--shadow-lifted);
     visibility: hidden; clip-path: inset(0 0 100% 0);
     transition: clip-path var(--dur-wash) var(--ease-brush), visibility 0s var(--dur-wash);

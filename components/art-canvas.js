@@ -20,14 +20,24 @@ const styles = `:host {
 }
 :host([data-linked]) {
   cursor: pointer;
+  touch-action: manipulation;
 }
 /* On hover a linked canvas grows a little, in place: it is scaled, not resized, so the
    canvases around it stay exactly where they are. */
-:host([data-linked]:hover) {
-  scale: 1.01;
-  z-index: 1;
+@media (hover: hover) and (pointer: fine) {
+  :host([data-linked]:hover) {
+    scale: 1.01;
+    z-index: 1;
+    box-shadow: var(--shadow-tape), var(--shadow-lifted);
+    transition-delay: 0s; /* in front at once */
+  }
+}
+/* Hover is for a pointer that hovers: a phone leaves :hover on the canvas that was tapped. A
+   press lifts the canvas by its shadow and doesn't scale it, so a finger that only starts a
+   scroll on it moves nothing. */
+:host([data-linked]:active) {
   box-shadow: var(--shadow-tape), var(--shadow-lifted);
-  transition-delay: 0s; /* in front at once */
+  transition-delay: 0s;
 }
 @media (prefers-reduced-motion: reduce) {
   :host {

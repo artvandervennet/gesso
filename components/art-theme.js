@@ -10,8 +10,11 @@ button {
   border-radius: var(--radius-chip); box-shadow: 0 0 0 1px var(--rule), var(--shadow-tape);
   font: var(--weight-medium) var(--step--1)/1.2 var(--font-body);
   transition: box-shadow var(--dur-dab) var(--ease-brush);
+  -webkit-user-select: none; user-select: none; touch-action: manipulation;
 }
-button:hover { box-shadow: 0 0 0 2px var(--ink-muted), var(--shadow-tape); }
+/* hover where a pointer hovers; on a phone, which leaves :hover on what was tapped, the press */
+@media (hover: hover) and (pointer: fine) { button:hover { box-shadow: 0 0 0 2px var(--ink-muted), var(--shadow-tape); } }
+button:active { box-shadow: 0 0 0 2px var(--ink-muted), var(--shadow-tape); }
 button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink), var(--shadow-tape); font-weight: var(--weight-bold); }
 .dabs { display: flex; gap: 4px; }

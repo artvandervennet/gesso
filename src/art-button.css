@@ -20,6 +20,8 @@
   font: var(--weight-bold) var(--step-0)/1.2 var(--font-body) !important;
   border-radius: var(--radius-dab) !important;
   cursor: pointer;
+  /* a control: a long press selects no label, and a tap waits for no second tap */
+  -webkit-user-select: none; user-select: none; touch-action: manipulation;
   text-decoration: none !important;
   background: transparent !important;
   color: var(--ink-base) !important;
@@ -50,8 +52,20 @@
   -webkit-mask-size: 0 0; mask-size: 0 0;
   transition: -webkit-mask-size calc(var(--dur-wash) * 1.25) var(--ease-brush), mask-size calc(var(--dur-wash) * 1.25) var(--ease-brush);
 }
-:host(:hover:not([data-disabled])) .blob, :host([data-keyfocus]:not([data-disabled])) .blob { -webkit-mask-size: var(--spread) var(--spread); mask-size: var(--spread) var(--spread); }
-:host(:hover:not([data-disabled])) ::slotted(*), :host([data-keyfocus]:not([data-disabled])) ::slotted(*) { color: var(--ink-fill) !important; transition-delay: calc(var(--dur-wash) * 0.45); }
+:host([data-keyfocus]:not([data-disabled])) .blob { -webkit-mask-size: var(--spread) var(--spread); mask-size: var(--spread) var(--spread); }
+:host([data-keyfocus]:not([data-disabled])) ::slotted(*) { color: var(--ink-fill) !important; transition-delay: calc(var(--dur-wash) * 0.45); }
+/* Hover fills only where there is a pointer that hovers. A phone leaves :hover on the button
+   that was tapped, until the next tap somewhere else, and it would stay filled that long.
+   There the press answers: the dab under the finger (.press). */
+@media (hover: hover) and (pointer: fine) {
+  :host(:hover:not([data-disabled])) .blob { -webkit-mask-size: var(--spread) var(--spread); mask-size: var(--spread) var(--spread); }
+  :host(:hover:not([data-disabled])) ::slotted(*) { color: var(--ink-fill) !important; transition-delay: calc(var(--dur-wash) * 0.45); }
+}
+/* With reduced motion there is no dab, so the button is filled for as long as it is pressed. */
+@media (prefers-reduced-motion: reduce) {
+  :host(:active:not([data-disabled])) .blob { -webkit-mask-size: var(--spread) var(--spread); mask-size: var(--spread) var(--spread); }
+  :host(:active:not([data-disabled])) ::slotted(*) { color: var(--ink-fill) !important; }
+}
 
 /* primary: the brand pigment, deepening from the centre */
 /* secondary: an outline that fills with the brand pigment */
@@ -84,10 +98,18 @@
       transition: color var(--dur-dab) linear calc(var(--dur-wash) * 0.55), background-color var(--dur-dab) linear calc(var(--dur-wash) * 0.55),
         background-size calc(var(--dur-wash) * 1.25) var(--ease-brush);
     }
-    :host([variant="secondary"]:not([data-emoji]):hover:not([data-disabled])) ::slotted(*),
     :host([variant="secondary"]:not([data-emoji])[data-keyfocus]:not([data-disabled])) ::slotted(*) {
       background-size: var(--spread) var(--spread) !important;
       transition-delay: calc(var(--dur-wash) * 0.45), calc(var(--dur-wash) * 0.45), 0s;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      :host([variant="secondary"]:not([data-emoji]):hover:not([data-disabled])) ::slotted(*) {
+        background-size: var(--spread) var(--spread) !important;
+        transition-delay: calc(var(--dur-wash) * 0.45), calc(var(--dur-wash) * 0.45), 0s;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :host([variant="secondary"]:not([data-emoji]):active:not([data-disabled])) ::slotted(*) { background-size: var(--spread) var(--spread) !important; }
     }
   }
 }
@@ -118,9 +140,15 @@
   transition: clip-path var(--dur-dab) var(--ease-brush);
 }
 .drip path { fill: var(--fill); }
-:host(:hover:not([data-disabled])) .drip, :host([data-keyfocus]:not([data-disabled])) .drip {
+:host([data-keyfocus]:not([data-disabled])) .drip {
   clip-path: inset(0 -6px -8px -6px);
   transition: clip-path var(--dur-drip) var(--ease-drip) var(--delay);
+}
+@media (hover: hover) and (pointer: fine) {
+  :host(:hover:not([data-disabled])) .drip {
+    clip-path: inset(0 -6px -8px -6px);
+    transition: clip-path var(--dur-drip) var(--ease-drip) var(--delay);
+  }
 }
 :host([variant="secondary"]) .drips, :host([variant="quiet"]) .drips, :host([nodrip]) .drips { display: none; }
 @media (prefers-reduced-motion: reduce) { .drips, .press { display: none; } .blob { transition: none; } ::slotted(*) { transition: none !important; } }

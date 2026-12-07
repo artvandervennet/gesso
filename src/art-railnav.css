@@ -11,7 +11,9 @@ nav {
   font: var(--weight-medium) var(--step--1)/1.25 var(--font-body);
   transition: color var(--dur-wash) var(--ease-brush);
 }
-::slotted(a:hover) { color: var(--ink); text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
+/* hover where a pointer hovers; on a phone, which leaves :hover on what was tapped, the press */
+@media (hover: hover) and (pointer: fine) { ::slotted(a:hover) { color: var(--ink); text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; } }
+::slotted(a:active) { color: var(--ink); text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
 ::slotted(a[aria-current]) { color: var(--ink); font-weight: var(--weight-bold); }
 ::slotted(a:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 
