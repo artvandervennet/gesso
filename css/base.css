@@ -16,6 +16,13 @@
   img, picture, svg, video, canvas { display: block; max-width: 100%; }
   input, textarea, select, :not(art-button) > button { font: inherit; color: inherit; }
   :target { scroll-margin-block-start: var(--space-8); }
+  /* On a phone. No grey flash over what is tapped: every control shows its own press, with
+     :active. A tap on a control is never the first half of a double tap that zooms, so its
+     click isn't held back to wait for one. And a long press on a button doesn't select its
+     label; text that is content stays selectable. */
+  html { -webkit-tap-highlight-color: transparent; }
+  a, button, summary, label, input, select, textarea, [role="button"], [role="tab"] { touch-action: manipulation; }
+  button, summary, [role="button"], [role="tab"] { -webkit-user-select: none; user-select: none; }
 }
 
 @layer gesso.base {
@@ -59,7 +66,12 @@
     text-decoration-skip-ink: auto;
     transition: text-decoration-thickness var(--dur-dab) var(--ease-brush);
   }
-  :not(art-button, art-railnav, art-header) > a:hover { text-decoration-thickness: 0.18em; }
+  /* Hover only where there is a pointer that hovers. A phone leaves :hover on whatever was
+     tapped last, until the next tap somewhere else; there the press (:active) answers. */
+  @media (hover: hover) and (pointer: fine) {
+    :not(art-button, art-railnav, art-header) > a:hover { text-decoration-thickness: 0.18em; }
+  }
+  :not(art-button, art-railnav, art-header) > a:active { text-decoration-thickness: 0.18em; }
 
   :focus-visible:not(art-button > *, art-railnav > *, art-header > *) {
     outline: 3px solid var(--focus);
@@ -92,6 +104,8 @@
   ::selection { background: var(--highlight); color: var(--ink); }
 
   label { font-weight: var(--weight-medium); }
+  /* pressed: there is no tap flash to say so (see the reset) */
+  summary:active { opacity: 0.6; }
   input:not([type="checkbox"], [type="radio"]), textarea, select {
     background: var(--surface-raised);
     border: 1.5px solid var(--rule-strong);
@@ -103,13 +117,16 @@
 
   /* Light-DOM defaults for components */
   art-canvas :is(h2, h3) a { color: var(--ink); text-decoration: none; }
-  art-canvas:hover :is(h2, h3) a { text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
+  @media (hover: hover) and (pointer: fine) {
+    art-canvas:hover :is(h2, h3) a { text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
+  }
+  art-canvas:active :is(h2, h3) a { text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
   art-tape:not(:defined) { background: var(--tape); color: var(--on-tape); padding: 0.2em 0.7em; font-size: var(--step--1); }
   art-railnav:not(:defined) > a { display: block; padding: var(--space-2) 0; }
   art-header:not(:defined) {
     position: sticky; inset-block-start: 0; z-index: 30;
     display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6);
-    padding: var(--space-3) var(--gutter);
+    padding: var(--space-3) max(var(--gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   }
   art-header:not(:defined) > a { color: var(--ink); }
   /* A link to a section lands that section's top edge right under the sticky header: no strip
@@ -121,14 +138,16 @@
 
 @layer gesso.utilities {
   .measure { max-inline-size: var(--measure); }
-  .canvas { max-inline-size: var(--canvas-max); margin-inline: auto; padding-inline: var(--gutter); }
+  /* The gutter is never narrower than the notch is deep: a page with viewport-fit=cover runs
+     under the notch when the phone lies on its side. Without it both insets are 0. */
+  .canvas { max-inline-size: var(--canvas-max); margin-inline: auto; padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
   .muted { color: var(--ink-muted); }
   .visually-hidden {
     position: absolute !important; inline-size: 1px; block-size: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
   .skip-link {
-    position: absolute; inset-inline-start: var(--space-4); inset-block-start: var(--space-4);
+    position: absolute; inset-inline-start: max(var(--space-4), env(safe-area-inset-left, 0px)); inset-block-start: var(--space-4);
     z-index: 100; padding: var(--space-2) var(--space-4);
     background: var(--accent); color: var(--on-accent); border-radius: var(--radius-dab);
     transform: translateY(-200%);

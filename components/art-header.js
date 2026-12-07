@@ -7,7 +7,7 @@ const styles = `/* The header repaints itself in step with the scroll (see .wipe
 .bar {
   display: flex; align-items: center; column-gap: var(--space-6);
   min-block-size: var(--art-header-height, 3.5rem);
-  max-inline-size: var(--canvas-max); margin-inline: auto; padding-inline: var(--gutter);
+  max-inline-size: var(--canvas-max); margin-inline: auto; padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
 }
 /* The wordmark, the links and the menu button are as tall as the bar, so the repaint's seam
    (a mask on each of them) runs through all three at the same height. */
@@ -35,8 +35,13 @@ const styles = `/* The header repaints itself in step with the scroll (see .wipe
 /* The hero's title flying up to become the wordmark (see fly() in art-header.js): the wordmark comes in as
    the title lands, and until then it is hidden for real, so it can't take keyboard focus. */
 ::slotted([slot="wordmark"]), .wipe .wordmark { opacity: var(--wordmark-in, 1) !important; }
+/* pressed */
+::slotted([slot="wordmark"]:active) { opacity: calc(var(--wordmark-in, 1) * 0.6) !important; }
 :host([data-wordmark-away]) ::slotted([slot="wordmark"]), :host([data-wordmark-away]) .wipe .wordmark { visibility: hidden !important; }
 nav, .wipe .links { min-inline-size: 0; }
+/* nav is a flex box and this is its one item: unless it may shrink too, a list wider than the
+   bar widens the page (a phone on its side, a small tablet) and never scrolls */
+.fold { min-inline-size: 0; }
 .list {
   display: flex; gap: var(--space-2) clamp(var(--space-3), 3vw, var(--space-8));
   overflow-x: auto; scrollbar-width: none;
@@ -47,7 +52,9 @@ nav, .wipe .links { min-inline-size: 0; }
   min-block-size: 2.75rem; padding: 0 var(--space-1); margin-inline-end: calc(-1 * var(--space-1));
   border: 0; background: none; color: var(--ink); cursor: pointer;
   font: var(--weight-medium) var(--step--1)/1 var(--font-body);
+  -webkit-user-select: none; user-select: none; touch-action: manipulation;
 }
+.toggle:active { opacity: 0.6; }
 .toggle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 .lines { position: relative; inline-size: 1.25rem; block-size: 1rem; }
 .lines span {
@@ -67,7 +74,9 @@ nav, .wipe .links { min-inline-size: 0; }
   color: var(--ink-muted) !important; text-decoration: none !important;
   font: var(--weight-medium) var(--step--1)/1.25 var(--font-body) !important;
 }
-::slotted(a:not([slot]):hover) { color: var(--ink) !important; }
+/* hover where a pointer hovers; on a phone, which leaves :hover on what was tapped, the press */
+@media (hover: hover) and (pointer: fine) { ::slotted(a:not([slot]):hover) { color: var(--ink) !important; } }
+::slotted(a:not([slot]):active) { color: var(--ink) !important; }
 /* where you are: bolder, darker and with a brushstroke under it, never colour alone */
 ::slotted(a[aria-current]), .wipe .links .current { color: var(--ink) !important; font-weight: var(--weight-bold) !important; }
 /* the brushstroke: the same paint engine as <art-stroke>, laid under the current link and
@@ -142,7 +151,7 @@ art-drip {
 @media (max-width: 48rem) {
   :host(:not([nofold])) .toggle { display: inline-flex; }
   :host(:not([nofold])) nav, :host(:not([nofold])) .wipe .links {
-    position: absolute; inset: 100% 0 auto; display: block; padding-inline: var(--gutter);
+    position: absolute; inset: 100% 0 auto; display: block; padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
     background: var(--surface); box-shadow: 0 1px 0 var(--rule), var(--shadow-lifted);
     visibility: hidden; clip-path: inset(0 0 100% 0);
     transition: clip-path var(--dur-wash) var(--ease-brush), visibility 0s var(--dur-wash);
@@ -375,6 +384,8 @@ class ArtHeader extends HTMLElement {
     this.#schedule = () => { cancelAnimationFrame(this.#raf); this.#raf = requestAnimationFrame(() => this.update()); };
     addEventListener('scroll', this.#schedule, { passive: true });
     addEventListener('resize', this.#schedule);
+    // the list of links scrolled sideways: the stroke goes with its link
+    this.shadowRoot.querySelector('nav .list').addEventListener('scroll', this.#schedule, { passive: true });
     // In an app the page under the header changes without a scroll: a route change swaps the
     // bands and moves aria-current. Watch for both.
     this.#resized = new ResizeObserver(this.#schedule);
@@ -462,6 +473,14 @@ class ArtHeader extends HTMLElement {
         if (decodeURIComponent(a.hash) === here) a.setAttribute('aria-current', 'location');
         else a.removeAttribute('aria-current');
       }
+      // A list too long for the bar scrolls sideways (a phone on its side, a small tablet):
+      // bring the new current link into it, to the middle, before the stroke is laid under it.
+      const now = this.navLinks.find((a) => a.hasAttribute('aria-current'));
+      if (now && !compact) {
+        const list = this.shadowRoot.querySelector('nav .list');
+        const room = list.getBoundingClientRect(), link = now.getBoundingClientRect();
+        if (link.left < room.left || link.right > room.right) list.scrollLeft += link.left - room.left - (room.width - link.width) / 2;
+      }
       // paint the stroke afresh under the new link
       for (const mark of this.marks) mark.removeAttribute('data-painted');
       requestAnimationFrame(() => { for (const mark of this.marks) mark.setAttribute('data-painted', ''); });
@@ -473,7 +492,9 @@ class ArtHeader extends HTMLElement {
     wipe.querySelector('.acts').style.setProperty('--acts-width', `${this.shadowRoot.querySelector('.bar[part] > .acts').offsetWidth}px`);
     const bar = this.shadowRoot.querySelector('.bar[part]').getBoundingClientRect();
     // folded away, there is no link to put it under
-    const shown = !!current && (!this.compact || open);
+    // nor when its link is scrolled out of a list that is too long for the bar
+    const room = this.shadowRoot.querySelector('nav .list').getBoundingClientRect(), spot = current?.getBoundingClientRect();
+    const shown = !!current && (this.compact ? open : spot.left >= room.left - 1 && spot.right <= room.right + 1);
     for (const mark of this.marks) {
       mark.toggleAttribute('data-on', shown);
       if (!shown) continue;

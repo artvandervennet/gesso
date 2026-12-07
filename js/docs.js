@@ -35,3 +35,27 @@ import('../components/themes.js').then(({ THEMES }) => {
   draw();
   document.addEventListener('gesso:themechange', draw);
 });
+// The browser's own bar wears the header's paint: on a phone it takes its colour from
+// <meta name="theme-color">. The header changes paint as the page scrolls, and with the theme
+// and the scheme, so the meta follows the header. The colour is drawn and read back, because
+// the header's is in OKLCH and the meta is surest of a plain hex.
+{
+  const header = document.querySelector('art-header');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const dot = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  dot.canvas.width = dot.canvas.height = 1;
+  let worn = '';
+  const tint = () => {
+    const paint = getComputedStyle(header).backgroundColor;
+    if (paint === worn) return;
+    worn = paint;
+    dot.fillStyle = paint;
+    dot.fillRect(0, 0, 1, 1);
+    const [r, g, b] = dot.getImageData(0, 0, 1, 1).data;
+    meta.content = '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+  };
+  new MutationObserver(tint).observe(header, { attributes: true, attributeFilter: ['data-paint', 'style'] });
+  new MutationObserver(tint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-scheme'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', tint);
+  tint();
+}

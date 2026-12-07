@@ -202,6 +202,8 @@ class ArtHeader extends HTMLElement {
     this.#schedule = () => { cancelAnimationFrame(this.#raf); this.#raf = requestAnimationFrame(() => this.update()); };
     addEventListener('scroll', this.#schedule, { passive: true });
     addEventListener('resize', this.#schedule);
+    // the list of links scrolled sideways: the stroke goes with its link
+    this.shadowRoot.querySelector('nav .list').addEventListener('scroll', this.#schedule, { passive: true });
     // In an app the page under the header changes without a scroll: a route change swaps the
     // bands and moves aria-current. Watch for both.
     this.#resized = new ResizeObserver(this.#schedule);
@@ -289,6 +291,14 @@ class ArtHeader extends HTMLElement {
         if (decodeURIComponent(a.hash) === here) a.setAttribute('aria-current', 'location');
         else a.removeAttribute('aria-current');
       }
+      // A list too long for the bar scrolls sideways (a phone on its side, a small tablet):
+      // bring the new current link into it, to the middle, before the stroke is laid under it.
+      const now = this.navLinks.find((a) => a.hasAttribute('aria-current'));
+      if (now && !compact) {
+        const list = this.shadowRoot.querySelector('nav .list');
+        const room = list.getBoundingClientRect(), link = now.getBoundingClientRect();
+        if (link.left < room.left || link.right > room.right) list.scrollLeft += link.left - room.left - (room.width - link.width) / 2;
+      }
       // paint the stroke afresh under the new link
       for (const mark of this.marks) mark.removeAttribute('data-painted');
       requestAnimationFrame(() => { for (const mark of this.marks) mark.setAttribute('data-painted', ''); });
@@ -300,7 +310,9 @@ class ArtHeader extends HTMLElement {
     wipe.querySelector('.acts').style.setProperty('--acts-width', `${this.shadowRoot.querySelector('.bar[part] > .acts').offsetWidth}px`);
     const bar = this.shadowRoot.querySelector('.bar[part]').getBoundingClientRect();
     // folded away, there is no link to put it under
-    const shown = !!current && (!this.compact || open);
+    // nor when its link is scrolled out of a list that is too long for the bar
+    const room = this.shadowRoot.querySelector('nav .list').getBoundingClientRect(), spot = current?.getBoundingClientRect();
+    const shown = !!current && (this.compact ? open : spot.left >= room.left - 1 && spot.right <= room.right + 1);
     for (const mark of this.marks) {
       mark.toggleAttribute('data-on', shown);
       if (!shown) continue;

@@ -39,7 +39,8 @@
   .inner {
     max-inline-size: var(--canvas-max);
     margin-inline: auto;
-    padding: var(--space-24) var(--gutter) var(--space-16);
+    /* the gutter, or the notch where that is deeper (a phone on its side, see .canvas in base.css) */
+    padding: var(--space-24) max(var(--gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) var(--space-16);
   }
 
   /* An <art-drip> on the bottom edge of a band, running into the next one. Only the hero has
@@ -264,6 +265,8 @@
     color: var(--ink);
     box-shadow: var(--shadow-card), var(--shadow-lifted);
     overflow: auto;
+    /* at the end of its own scroll it doesn't start scrolling the page behind it */
+    overscroll-behavior: contain;
   }
   .dialog::backdrop { background: color-mix(in oklch, var(--neutral-950) 55%, transparent); }
   .dialog > * + * { margin-block-start: var(--space-4); }
@@ -308,8 +311,13 @@
     font: var(--weight-medium) var(--step--1)/1.25 var(--font-body);
     color: var(--ink);
     cursor: pointer;
+    /* after all: unset, which takes these from the reset too */
+    -webkit-user-select: none; user-select: none; touch-action: manipulation;
   }
-  .menu > :is(a, button):hover { background: var(--accent-wash); }
+  @media (hover: hover) and (pointer: fine) {
+    .menu > :is(a, button):hover { background: var(--accent-wash); }
+  }
+  .menu > :is(a, button):active { background: var(--accent-wash); }
   .menu > :is(a, button):focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
   .menu > hr { margin-block: var(--space-1); }
 
@@ -335,8 +343,12 @@
     border-block-end: 3px solid transparent;
     margin-block-end: -1px;
     cursor: pointer;
+    -webkit-user-select: none; user-select: none; touch-action: manipulation;
   }
-  .tabs > [role="tab"]:hover { color: var(--ink); }
+  @media (hover: hover) and (pointer: fine) {
+    .tabs > [role="tab"]:hover { color: var(--ink); }
+  }
+  .tabs > [role="tab"]:active { color: var(--ink); }
   .tabs > [role="tab"][aria-selected="true"] { color: var(--ink); font-weight: var(--weight-bold); border-block-end-color: var(--accent); }
   .tabs > [role="tab"]:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 2px; }
 

@@ -45,7 +45,8 @@ p { margin: 0; padding: var(--space-6); color: var(--ink-muted); font-size: var(
   color: var(--link); text-decoration: underline; text-decoration-thickness: 0.08em;
   text-underline-offset: 0.22em; overflow-wrap: anywhere; transition: none;
 }
-.contact a:hover { color: var(--link); text-decoration-thickness: 0.18em; }
+@media (hover: hover) and (pointer: fine) { .contact a:hover { color: var(--link); text-decoration-thickness: 0.18em; } }
+.contact a:active { color: var(--link); text-decoration-thickness: 0.18em; }
 .contact a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
 @media (max-width: 420px) {
   .card { grid-template-columns: 3.5rem 1fr; padding: var(--space-4); }
