@@ -411,6 +411,7 @@
     .tape {
       border: 1px solid;
       clip-path: none;
+      rotate: none;
     }
 
     .signature::before {

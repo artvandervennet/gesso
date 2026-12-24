@@ -355,6 +355,7 @@ ${tapes.slice(1).map((t, i) => `  .tape:nth-child(4n + ${i + 2}) { rotate: ${t.t
     .tape {
       border: 1px solid;
       clip-path: none;
+      rotate: none;
     }
 
     .signature::before {

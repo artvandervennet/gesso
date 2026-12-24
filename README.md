@@ -417,7 +417,7 @@ Gesso 1 had custom elements of its own. They are gone; this is what each became:
 ### Accessibility notes
 
 - All decoration is `aria-hidden`. Lists stay lists, links stay links.
-- Keyboard, focus, names and announcements of every control are artui's. The skin keeps its targets 44px tall (36px for `data-size="s"`); the remove and clear buttons inside a multi-select keep artui's 24px.
+- Keyboard, focus, names and announcements of every control are artui's. The skin keeps its targets 44px tall (36px for `data-size="s"`); the remove button on a multi-select's tag is 44px tall but stays 24px wide.
 - Focus rings use `--focus` (the complement), 3px with a 3px offset, at least 3:1 on every paint.
 - Errors are always red or orange: when a theme's complement isn't, the generator mixes a red.
 - Status colours always come with a word; branch colours always come with a branch name.

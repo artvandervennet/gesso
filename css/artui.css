@@ -24,8 +24,8 @@
    2. One section per component, in alphabetical order, for what tokens can't say: Gesso's
       shapes, borders, type and motion, the look of .dialog and .menu on artui's markup.
 
-   What it keeps: the focus ring is Gesso's (3px of --focus). Targets are 44px, but for the remove and clear
-   buttons in a multi-select, which keep artui's 24px. Motion is
+   What it keeps: the focus ring is Gesso's (3px of --focus). Targets are 44px, but for the remove button
+   of a multi-select's tag, which is 44px tall and as narrow as artui's 24px. Motion is
    only added under prefers-reduced-motion: no-preference. Under forced colours artui uses the
    system colours, and nothing here takes them over: colours that would are set only when
    colours are not forced. A box that Gesso draws with a shadow alone keeps a transparent
@@ -1743,6 +1743,26 @@ artui-select:is(artui-select)::part(group-label) {
 
 artui-select:is(artui-select)::part(tag) {
   font-size: var(--step--1);
+}
+
+/* artui gives the two small buttons of a multi-select 24px, the least WCAG 2.5.8 asks. Clearing
+   everything gets the full 44px. A tag's remove button stays as narrow as the tag allows, and
+   takes the height of the control around it through an unseen ::before. */
+artui-select:is(artui-select)::part(clear-all) {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+}
+
+artui-select:is(artui-select)::part(tag-remove) {
+  position: relative;
+}
+
+artui-select:is(artui-select)::part(tag-remove)::before {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  block-size: 2.75rem;
+  translate: 0 -50%;
 }
 
 /* ── Share: <artui-share> ──────────────────────────────────────────────────── */
