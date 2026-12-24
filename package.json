@@ -1,6 +1,6 @@
 {
   "name": "@vandervennet/gesso",
-  "version": "1.10.4",
+  "version": "2.0.0",
   "description": "Gesso, Art Van der Vennet's paint-themed design system: tokens, themes, a skin for artui's components and painted decoration. Install it from git; every project picks its own theme.",
   "author": "Art Van der Vennet <me@vandervennet.art>",
   "license": "MIT",
