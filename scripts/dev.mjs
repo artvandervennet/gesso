@@ -1,7 +1,7 @@
 // One command to work on Gesso: serves the docs page, rebuilds what you change, reloads the browser.
 // Usage: node scripts/dev.mjs   (npm run dev), then open the address it prints
 //
-// - A change in src/ builds components/ again (scripts/build-components.mjs).
+// - A change in src/ builds components/ and css/decor.css again (build-components.mjs, build-decor.mjs).
 // - A change in tokens/ builds the tokens again, and then the components.
 // - After that, and after a change to index.html, css/ or js/, every open page reloads.
 // - Nothing is cached, so a reload always shows what is on disk.
@@ -68,7 +68,7 @@ const settle = () => {
   changed.clear();
   let ok = true;
   if (paths.some((p) => p.startsWith(`tokens${sep}`))) ok = run('build-tokens.mjs') && run('build-components.mjs');
-  else if (paths.some((p) => p.startsWith(`src${sep}`))) ok = run('build-components.mjs');
+  else if (paths.some((p) => p.startsWith(`src${sep}`))) ok = run('build-components.mjs') && run('build-decor.mjs');
   // a build that failed has said why: the page keeps what it had
   if (ok) reload();
 };

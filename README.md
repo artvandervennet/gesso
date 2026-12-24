@@ -7,7 +7,8 @@ The design system behind **vandervennet.art**. Gesso is the primer painters brus
 - **Base**: `css/base.css` styles plain HTML: type, links, focus, forms, code, tables.
 - **Layout**: `css/layout.css` is the page anatomy as classes: bands, the hero, two-column sections, the one card, the footer. A new site that loads it has the same structure as the portfolio.
 - **Sass**: `scss/` has the tokens as checked functions and the breakpoints as mixins.
-- **Components**: fourteen framework-free custom elements, prefixed `art-`.
+- **Components**: none of its own. The controls are [artui](https://github.com/artvandervennet/artui)'s, and `css/artui.css` makes all 32 of them look like Gesso.
+- **Decoration**: `css/decor.css` has the paint as classes: strokes, tape, drips, splatters, the signature. Two functions do what only a script can: `paintHeader` and `paintGitflow`.
 - **Light and dark**: every theme has both schemes, contrast-checked. A page is light unless it asks for dark.
 - **Docs**: `index.html` is a living reference that uses the system itself.
 
@@ -38,12 +39,24 @@ Use a built-in theme (`studio`, `harbour` or `plum`), or make the project its ow
 
 Without a bundler, use `<link rel="stylesheet">` to the same files in `node_modules/@vandervennet/gesso/css/`.
 
-### 3. Load the components
+### 3. Add the components
 
-```js
-import '@vandervennet/gesso';                                 // every component
-import '@vandervennet/gesso/components/art-gitflow.js';      // or just the ones you use
+Gesso has no elements of its own. A button, a dialog, the navigation in the header: they are [artui](https://github.com/artvandervennet/artui)'s components, which its CLI copies into the project as source:
+
+```sh
+npx @artui/cli@latest init
+npx @artui/cli@latest add button nav scheme
 ```
+
+Load artui's stylesheets after Gesso's, then Gesso's skin for them, and the decoration:
+
+```css
+@import "@vandervennet/gesso/decor.css";    /* strokes, tape, drips, splatters, the signature */
+/* …artui's tokens and the stylesheet of each component you added… */
+@import "@vandervennet/gesso/artui.css";    /* artui's components in Gesso's look; no layer() */
+```
+
+`artui.css` sets artui's `--artui-*` tokens from Gesso's roles on `body` and on every `[data-paint]`, so a component follows the theme, the scheme and the band it is in, and it gives every component Gesso's shapes. artui's stylesheets are in no cascade layer, and a rule in no layer beats every layered one, so this file is in none either: import it without `layer()`. It wins over artui's rules by specificity, not by `!important`, so the order the two end up in makes no difference.
 
 ### 4. Paint the page
 
@@ -54,11 +67,19 @@ Every page follows the same anatomy, and `layout.css` has the classes for it:
   <a class="skip-link" href="#main">Skip to content</a>
 
   <!-- 1. The sticky header, first in the body. It carries the hero's drips down the page. -->
-  <art-header label="Sections" data-paint="deep">
-    <a slot="wordmark" href="#top">Art Van der Vennet</a>
-    <a href="#about">About</a>
-    <a href="#work">Work</a>
-  </art-header>
+  <header class="header" data-paint="deep">
+    <a class="wordmark" href="#top">Art Van der Vennet</a>
+    <artui-nav spy>
+      <nav aria-label="Sections">
+        <button type="button" commandfor="sections" command="--toggle">Menu</button>
+        <ul id="sections">
+          <li><a href="#about">About</a></li>
+          <li><a href="#work">Work</a></li>
+        </ul>
+      </nav>
+    </artui-nav>
+    <div class="actions">…</div>
+  </header>
 
   <main id="main" tabindex="-1">
     <!-- 2. The hero, in the deep paint. The only band with a drip of its own. -->
@@ -68,7 +89,7 @@ Every page follows the same anatomy, and `layout.css` has the classes for it:
         <p class="lead">…</p>
         <div class="actions">…</div>
       </div>
-      <art-drip class="band-drip" pigment="--surface" stagger flush></art-drip>
+      <span class="drip band-drip" data-pigment="surface"></span>
     </div>
 
     <!-- 3. Sections in paints 1, 2, 3… in order. Title on the left, content on the right. -->
@@ -83,7 +104,7 @@ Every page follows the same anatomy, and `layout.css` has the classes for it:
     </section>
     <section class="band section" data-paint="2" id="work" aria-labelledby="work-h">
       <!-- A timeline is a git graph, newest first. -->
-      … <art-gitflow newest-first><ol>…</ol></art-gitflow> …
+      … <div class="gitflow"><ol>…</ol></div> …
     </section>
     <!-- The last section is deep again. -->
     <section class="band section" data-paint="deep" id="contact" aria-labelledby="contact-h">…</section>
@@ -94,17 +115,27 @@ Every page follows the same anatomy, and `layout.css` has the classes for it:
     <div class="inner">
       <!-- Where to report a fault or ask for something: the repo's own page for a new issue. -->
       <p class="footer-note">Something not quite right, or something missing? <a href="https://github.com/you/your-site/issues/new/choose">Open an issue on GitHub</a>.</p>
-      <art-signature year="2026">Art Van der Vennet</art-signature>
+      <p class="signature" data-year="26"><span>Art Van der Vennet</span></p>
     </div>
   </footer>
 </body>
+```
+
+The header and the timeline each need one call, once they are in the page. Both return a function that stops them again, for a framework that takes the element away:
+
+```js
+import { paintHeader, paintGitflow } from '@vandervennet/gesso';
+
+const stopHeader = paintHeader(document.querySelector('.header'));
+const stopGitflow = paintGitflow(document.querySelector('.gitflow'), { newestFirst: true });
 ```
 
 | Class | What it is |
 |---|---|
 | `.band` | A painted band of the page. Put `data-paint` on it. |
 | `.inner` | The content of a band: centred, at most 80rem wide, with the page gutter. |
-| `.band-drip` | An `<art-drip>` on the bottom edge of a band. Only the hero has one. |
+| `.band-drip` | A `.drip` on the bottom edge of a band. Only the hero has one. |
+| `.header`, `.wordmark` | The sticky header and the site's name in it. `artui.css` draws them, around an `<artui-nav>`. |
 | `.hero`, `.lead`, `.actions` | The opening band: a large title, one sentence, a row of buttons. |
 | `.section` | A band with a title column and a content column from 60rem up: `.section-head` (`.section-title`, optional `.intro`) and `.section-body`. The head stays in view while its section scrolls. |
 | `.longform` | Running text meant to be read, a step larger than body text. |
@@ -116,13 +147,13 @@ Every page follows the same anatomy, and `layout.css` has the classes for it:
 
 The rules behind it:
 
-- **The header takes the paint of the section above the one you are reading**, and drips it onto the page. `<art-header>` does this by itself: every top-level element with `data-paint` is a band.
+- **The header takes the paint of the section above the one you are reading**, and drips it onto the page. `paintHeader` does this: every top-level element with `data-paint` is a band.
 - **Drips are rare.** Only the hero and the header drip. A drip under every section is tiring, not fun.
-- **Drips are never there at once.** With `stagger`, every drip waits a few seconds, then runs down on its own time, once.
+- **Drips are never there at once.** Every drip waits a few seconds, then runs down on its own time, once.
 - **The header takes the hero's drips along.** When the hero scrolls away, the same drips hang off the header without starting again; scroll back and they stay on the hero.
 - **The repaint follows the scroll.** While a section boundary passes behind the header, the new paint comes up through it as a soft blend: from the bottom edge upwards on the way down the page, from the top edge downwards on the way back up. The paints are mixed in OKLCH, so the blend passes through real in-between colours and never through grey.
 - **The home page's title becomes the wordmark.** With `<h1 data-wordmark>` in the hero, the header starts without a wordmark. As you scroll, the title moves up and shrinks into the wordmark's place, and the header's own wordmark takes over. Other pages leave it off and keep the wordmark in the header all the time. A name that takes more than one line is marked line by line, `<h1><span data-wordmark>Art Van</span> <span data-wordmark>der Vennet</span></h1>`: each line flies to its own words in the wordmark, so the lines come together into one on the way up.
-- **The wordmark can carry a logo.** Put an `<img>` (or an inline `<svg>`) inside the wordmark's link, before the name: `<a slot="wordmark" href="/"><img src="/logo.svg" alt="" width="28" height="28">OdyFeed</a>`. The link is named by the site's name, so the picture gets an empty `alt`. `layout.css` sizes it to the name, the repaint paints it along with the name, and a title that flies up from the hero lands on the name, beside the logo.
+- **The wordmark can carry a logo.** Put an `<img>` (or an inline `<svg>`) inside the wordmark's link, before the name: `<a class="wordmark" href="/"><img src="/logo.svg" alt="" width="28" height="28">OdyFeed</a>`. The link is named by the site's name, so the picture gets an empty `alt`. `artui.css` sizes it to the name, the repaint paints it along with the name, and a title that flies up from the hero lands on the name, beside the logo.
 - **Fresh paint drips.** Every later section repaints the header, and it drips again: new drips, each after its own wait.
 - **Drips stay in their section.** They hang straight off the header, with no band of paint under it, and never into the next section: as it comes up they get shorter, all together, and are gone when it reaches the header.
 - **The footer is outside `<main>`** and is the last thing on the page.
@@ -149,7 +180,7 @@ A docs framework or Tailwind already resets the page and styles plain elements. 
 
 The layout stylesheet goes in a layer with a name of its own (`gesso-layout`, with a hyphen). Its rules are written in `gesso.layout`, and every `gesso.*` layer sorts together at the position of the first one, so without the extra name the layout would land before the framework's reset and lose its padding to it.
 
-The components hold their shape under such a reset: the padding, fonts and colours they give their own links and buttons are marked `!important`, because a page rule like `* { padding: 0 }` or `a { color: inherit }` otherwise beats a component's styles for the elements you put inside it. Change how they look through the tokens and the documented custom properties.
+`artui.css` and artui's own stylesheets stay outside every layer, so they win over a framework's layered reset. Change how a component looks through the tokens and the documented custom properties.
 
 The layout classes work as usual. Gesso's long-text class is `.longform`, not `.prose`, so it doesn't collide with Tailwind Typography.
 
@@ -163,7 +194,7 @@ Every theme file carries a dark scheme. A page is light unless `<html>` asks:
 | `data-scheme="dark"` or `class="dark"` | Dark |
 | `data-scheme="auto"` | Dark when the visitor's system is, with no script |
 
-`<art-scheme remember>` is a ready-made switch. To avoid a flash of the wrong scheme, set it early in `<head>`:
+`<artui-scheme remember storage-key="gesso-scheme">` is the switch. To avoid a flash of the wrong scheme, set it early in `<head>`:
 
 ```html
 <script>try { const s = localStorage.getItem('gesso-scheme'); if (s) document.documentElement.dataset.scheme = s; } catch {}</script>
@@ -185,16 +216,36 @@ A colour that changes after dark is one value, `light-dark(light, dark)`, and th
 
 ### In an app
 
-`<art-header>` also works as an app header. Links can be routes (mark the current one with `aria-current="page"`), and buttons go in its `actions` slot:
+The header also works as an app header. Links can be routes (mark the current one with `aria-current="page"`, and leave `spy` off), and buttons go in `.actions`, which stays in the bar on a small screen. A list item with `data-fold` moves into the menu there:
 
 ```html
-<art-header label="Main" data-paint="deep">
-  <a slot="wordmark" href="/">OdyFeed</a>
-  <a href="/about" aria-current="page">About</a>
-  <art-scheme slot="actions" remember></art-scheme>
-  <art-button slot="actions" size="s"><a href="/login">Log in</a></art-button>
-</art-header>
+<header class="header" data-paint="deep">
+  <a class="wordmark" href="/">OdyFeed</a>
+  <artui-nav>
+    <nav aria-label="Main">
+      <button type="button" commandfor="main-nav" command="--toggle">Menu</button>
+      <ul id="main-nav">
+        <li><a href="/about" aria-current="page">About</a></li>
+      </ul>
+    </nav>
+  </artui-nav>
+  <div class="actions">
+    <artui-scheme remember storage-key="gesso-scheme">
+      <button type="button">
+        <span class="artui-scheme-indicator" aria-hidden="true"></span>
+        <span data-artui-when="auto">System</span>
+        <span data-artui-when="light">Light</span>
+        <span data-artui-when="dark">Dark</span>
+      </button>
+    </artui-scheme>
+    <a class="button" data-size="s" href="/login">Log in</a>
+  </div>
+</header>
 ```
+
+A link that looks like a button is `<a class="button">`. A real button is artui's: `<artui-button><button type="button">Save</button></artui-button>`. Both take `data-variant` (`secondary`, `quiet`) and `data-size` (`s`, `l`) on the link or the button itself.
+
+In Vue, React or another framework, call `paintHeader` when the header has mounted and call what it returns when it unmounts. Tell Vue that the `artui-` tags are custom elements (`isCustomElement: tag => tag.startsWith('artui-')`), and load artui's `*-element` files in the browser only.
 
 ### With Sass
 
@@ -304,52 +355,74 @@ The Check workflow (`.github/workflows/check.yml`) runs `npm run check` on every
 npm run signature   # Kristi's outlines for the name and the year → src/signature-ink.js, and from there components/
 ```
 
-`<art-signature>` draws the name from that file. Run it after changing the font or the name in `scripts/build-signature.mjs`.
+The `.signature` class draws the name from that file. Run it after changing the font or the name in `scripts/build-signature.mjs`.
 
-## Components
+## Components and decoration
 
-| Element | What it does |
+The controls are artui's. `css/artui.css` has one section per component, in alphabetical order, for all 32: accordion, breadcrumb, button, card, combobox, datepicker, dialog, disclosure, dropdown menu, error summary, field, file upload, image, meter, nav, number field, option group, pagination, password, popover, progress, scheme, select, share, skip link, slider, switch, table, tabs, toast, tooltip and tree. The docs page shows each of them in every theme.
+
+The paint is classes, in `css/decor.css`:
+
+| Class | What it does |
 |---|---|
-| `<art-stroke>` | Painted underline, highlight or strike behind inline text. `variant`, `pigment`, `seed`, `animate`. |
-| `<art-button>` | Wraps a native `<button>` or `<a>`; paint drips on hover. `variant` (primary, secondary, quiet), `size`, `nodrip`. |
-| `<art-swatch>` | Paint chip documenting a colour token, with live contrast and copy. `token`, `name`, `code`, `size`. |
-| `<art-canvas>` | Stretched-canvas card; paints its own study when there's no image. Whole card follows the link in its heading; other links inside stay ordinary links. `pigment`, `seed`, `wet`. |
-| `<art-tape>` | Tape tag in the complement colour. `pigment`, `seed`, `flat`. |
-| `<art-signature>` | Your tag in the footer, like the signature on a painting. Drawn from outlines, so it is the same hand with or without the fonts. `year`, `pigment`, `animate`. |
-| `<art-theme>` | Theme picker: palettes for every theme in `themes.json`. `label`, `remember`. Fires `gesso:themechange`. |
-| `<art-scheme>` | One button that switches between light, dark and the visitor's system, and says which in words. `remember`, `label`. Fires `gesso:schemechange`. |
-| `<art-password>` | Wraps a native `<input type="password">` and puts an eye at its end that shows and hides what was typed; hidden again when the form is sent. `label`. |
-| `<art-share>` | Wraps a native `<button>` and makes it share a link: it opens the device's share sheet with your words and the link, and where the browser has no sheet it copies the link and says so in the button. `url`, `text`, `heading`, `nosheet`, `copied-label`, `manual-label`. Sets `data-state`; `share()` and `copy()`; fires `gesso:share`. |
-| `<art-header>` | The sticky page header and the standard navigation, folding into a labelled Menu button under 48rem: wordmark, section links (`aria-current="location"` on the one you're in), and drips: it carries the hero's along, and drips afresh each time a section repaints it. Wears the paint of the section above the current one. On a home page, give the hero's title `data-wordmark` and it flies up into the header as the wordmark; a name that takes more than one line gets it on a `<span>` per line. The wordmark's link can hold a logo, an `<img>` before the name. The `actions` slot stays in the bar on a small screen; an action with `fold` moves into the menu there. `label`, `nofold` (never a menu), `nodrip`. |
-| `<art-railnav>` | Section nav drawn as a git branch, for use inside a page: a painted lane with a dab per section, filling as you scroll (`aria-current="location"`). `label`. |
-| `<art-gitflow>` | Turns an `<ol>` into a painted git graph that reveals on scroll. Write the list newest first and add `newest-first`. Items: `data-branch`, `data-pigment`, `data-open`, `data-current`. |
-| `<art-drip>` | Wet edge with drips, for the hero. `pigment`, `seed`, `count`, `height`, `run` (all drips run once, together), `stagger` (each drip waits a few seconds, then runs on its own), `flush` (no band of paint above the drips). The hero uses `stagger flush`. `--art-drip-wet` is the colour of a wet edge under the drips; `.band-drip` sets it. |
-| `<art-splatter>` | Paint splatter for empty states and 404s. `pigment`, `seed`, `size`. |
+| `.stroke` | Painted underline behind inline text. `data-variant` (`underline`, `highlight`, `strike`), `data-pigment`, `data-animate`. |
+| `.tape` | Tape tag in the complement colour. `data-pigment`, `data-flat`. |
+| `.drip` | Wet edge with drips, for the hero. `data-pigment`; `--drip-height` sets how far they hang. Each drip waits a few seconds, then runs once. |
+| `.splatter` | Paint splatter for empty states and 404s. `data-pigment`; `--splatter-size`. |
+| `.signature` | Your tag in the footer, like the signature on a painting, drawn from outlines so it is the same hand with or without the fonts. `data-year`, `data-pigment`, `data-animate`. |
+
+`data-seed` on a stroke or a splatter picks another of the drawn shapes. Decoration is an empty `<span>` (or a `<span>` around its text for a stroke or tape); it has no role and no name, and it is hidden under forced colours.
+
+And two functions, for what a stylesheet can't work out:
+
+| Function | What it does |
+|---|---|
+| `paintHeader(header, { nodrip })` | Paints the sticky `.header` as the page scrolls under it: it wears the paint of the section above the current one, carries the hero's drips along, drips afresh each time a section repaints it, and flies a hero title marked `data-wordmark` up into the wordmark. Folding the links under a Menu button and marking the current one are `<artui-nav>`'s. |
+| `paintGitflow(el, { seed, still, newestFirst })` | Turns the `<ol>` inside a `.gitflow` into a painted git graph that reveals on scroll. Write the list newest first and pass `newestFirst`. Items: `data-branch`, `data-pigment`, `data-open`, `data-current`. |
 
 `components/brush.js` is the shared, seeded paint engine (strokes, bristles, splatter, drips, rough-edge filter). It also has `colourOf(el, token)`: the colour a token has on an element, for a canvas or a sum in a script.
 
-### Changing a component
-
-A component is two files in `src/`: its script (`art-tape.js`) and its stylesheet (`art-tape.css`). The script holds no CSS. It imports the stylesheet as text, and what it works out for the stylesheet (where a drip hangs, how far a lane is filled) it hands over as custom properties.
+### Changing the skin, the decoration or a function
 
 ```sh
-npm run dev          # serves the docs, builds components/ again after every change in src/, reloads the page
+npm run dev          # serves the docs, builds again after every change, reloads the page
 npm run components   # src/ → components/, once
+npm run decor        # scripts/build-decor.mjs → css/decor.css, once
+npm run artui-demo   # artui's elements for the docs page, from an artui checkout beside this one (or ARTUI=path)
 ```
 
-`components/` is what a project loads. It is built and committed like the CSS: never edit it by hand. The build puts each stylesheet's text into its script, because a browser can't be counted on to import a stylesheet as text and a project that installs Gesso from git builds nothing. `npm run check` fails when `components/` is not what `src/` builds.
+`css/artui.css` is written by hand. Every rule in it names the host twice (`artui-dialog:is(artui-dialog)`) and then the rest of the selector artui uses, so it wins over artui by one type selector and still loses to a class of the site's own. `css/decor.css` and `components/` are built and committed: never edit them by hand. `npm run check` fails when they are not what their sources build.
+
+A script holds no CSS, and it sets no CSS property on what a stylesheet styles: what `paintHeader` works out (which paint, how far the drips hang) it hands to `artui.css` as custom properties and `data-` attributes on the header.
+
+### Moving from 1.x
+
+Gesso 1 had custom elements of its own. They are gone; this is what each became:
+
+| Gesso 1 | Gesso 2 |
+|---|---|
+| `<art-button><button>` | `<artui-button><button>`, with `variant` and `size` as `data-variant` and `data-size` on the button |
+| `<art-button><a>` | `<a class="button">`, with the same two attributes |
+| `<art-header>` | `<header class="header">` around an `<artui-nav>`, and `paintHeader(header)` |
+| `slot="wordmark"`, `slot="actions"`, `fold` | `class="wordmark"`, `<div class="actions">`, `<li data-fold>` in the nav's list |
+| `<art-scheme remember>` | `<artui-scheme remember storage-key="gesso-scheme">` |
+| `<art-password>`, `<art-share>` | `<artui-password>`, `<artui-share>` |
+| `<art-canvas>` | `<artui-card>`, or `<article class="card">` for a card without a link |
+| `<art-stroke>`, `<art-tape>`, `<art-drip>`, `<art-splatter>` | `<span class="stroke">`, `<span class="tape">`, `<span class="drip">`, `<span class="splatter">`; `pigment` is `data-pigment` |
+| `<art-signature year="2026">Name</art-signature>` | `<p class="signature" data-year="26"><span>Name</span></p>` |
+| `<art-gitflow newest-first>` | `<div class="gitflow">` and `paintGitflow(el, { newestFirst: true })` |
+| `--art-header-height`, `--art-drip-height`, `--art-splatter-size` | `--header-height`, `--drip-height`, `--splatter-size` |
+| `<art-swatch>`, `<art-theme>`, `<art-railnav>` | Gone: they were only used on the docs page |
 
 ### Accessibility notes
 
 - All decoration is `aria-hidden`. Lists stay lists, links stay links.
-- `art-button` keeps native focus, keyboard and form behaviour; targets are 44px tall (36px for `size="s"`).
-- `art-password`'s eye is a real button with a fixed name and `aria-pressed`, so a screen reader hears "Show password, toggle button, pressed" rather than a name that changes under the focus.
-- `art-share` leaves the button a real button. Its hidden wordings are no part of its name, and "Link copied" is also said in a status line, because a screen reader doesn't read a button's new words while the focus is on it. Without a clipboard it shows the address in a labelled field, selected.
+- Keyboard, focus, names and announcements of every control are artui's. The skin keeps its targets 44px tall (36px for `data-size="s"`); the remove button on a multi-select's tag is 44px tall but stays 24px wide.
 - Focus rings use `--focus` (the complement), 3px with a 3px offset, at least 3:1 on every paint.
 - Errors are always red or orange: when a theme's complement isn't, the generator mixes a red.
 - Status colours always come with a word; branch colours always come with a branch name.
 - `prefers-reduced-motion` disables drips, stroke painting and the gitflow reveal. Staggered drips are then shown in full at once.
-- `art-header` marks the current section by weight and a brushstroke, not colour alone.
+- The header marks the current section by weight and a brushstroke, not colour alone.
 
 ## Text styles and animation
 

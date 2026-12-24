@@ -2,10 +2,10 @@
 // Usage: node scripts/build-components.mjs           write components/
 //        node scripts/build-components.mjs --check   write nothing; fail when components/ is out of date
 //
-// A component is written as two files in src/: its script and its stylesheet. The script asks
-// for the stylesheet as text:
+// A script that carries a stylesheet is written as two files in src/: the script and the
+// stylesheet. The script asks for the stylesheet as text:
 //
-//   import styles from './art-tape.css' with { type: 'text' };
+//   import styles from './vcard-paint.css' with { type: 'text' };
 //
 // A browser can't be counted on to do that, and a project that installs Gesso has no build
 // step for it. So this script puts the stylesheet's text where the import was, as a constant

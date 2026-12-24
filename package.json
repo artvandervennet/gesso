@@ -1,7 +1,7 @@
 {
   "name": "@vandervennet/gesso",
   "version": "1.10.4",
-  "description": "Gesso, Art Van der Vennet's paint-themed design system: tokens, themes and web components. Install it from git; every project picks its own theme.",
+  "description": "Gesso, Art Van der Vennet's paint-themed design system: tokens, themes, a skin for artui's components and painted decoration. Install it from git; every project picks its own theme.",
   "author": "Art Van der Vennet <me@vandervennet.art>",
   "license": "MIT",
   "homepage": "https://github.com/artvandervennet/gesso#readme",
@@ -18,6 +18,8 @@
     "./core.css": "./css/core.css",
     "./base.css": "./css/base.css",
     "./layout.css": "./css/layout.css",
+    "./decor.css": "./css/decor.css",
+    "./artui.css": "./css/artui.css",
     "./themes/*": "./css/themes/*",
     "./tokens.css": "./css/tokens.css",
     "./themes.json": "./tokens/themes.json",
@@ -36,6 +38,8 @@
     "css/core.css",
     "css/base.css",
     "css/layout.css",
+    "css/decor.css",
+    "css/artui.css",
     "css/fonts.css",
     "css/tokens.css",
     "css/themes",
@@ -45,30 +49,30 @@
     "scss"
   ],
   "sideEffects": [
-    "./components/*.js",
     "*.css"
   ],
   "engines": {
     "node": ">=18"
   },
   "scripts": {
-    "build": "node scripts/build-tokens.mjs && node scripts/check-contrast.mjs && node scripts/build-components.mjs && node scripts/export-design-kit.mjs",
+    "build": "node scripts/build-tokens.mjs && node scripts/check-contrast.mjs && node scripts/build-components.mjs && node scripts/build-decor.mjs && node scripts/export-design-kit.mjs",
     "tokens": "node scripts/build-tokens.mjs && node scripts/build-components.mjs",
-    "check": "node scripts/check-contrast.mjs && node scripts/build-components.mjs --check",
+    "check": "node scripts/check-contrast.mjs && node scripts/build-components.mjs --check && node scripts/build-decor.mjs --check",
     "components": "node scripts/build-components.mjs",
+    "decor": "node scripts/build-decor.mjs",
+    "artui-demo": "node scripts/build-artui-demo.mjs",
     "dev": "node scripts/dev.mjs",
     "kit": "node scripts/export-design-kit.mjs",
-    "signature": "node scripts/build-signature.mjs && node scripts/build-components.mjs",
+    "signature": "node scripts/build-signature.mjs && node scripts/build-components.mjs && node scripts/build-decor.mjs",
     "docs": "python3 -m http.server 8080",
     "changeset": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts && node scripts/readme-version.mjs"
   },
   "keywords": [
     "design-system",
-    "web-components",
+    "artui",
     "design-tokens",
-    "themes",
-    "custom-elements"
+    "themes"
   ],
   "devDependencies": {
     "@changesets/cli": "^3.1.0"

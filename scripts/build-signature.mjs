@@ -1,4 +1,4 @@
-// Draws the artist's signature as outlines, so <art-signature> needs no font to paint it.
+// Draws the artist's signature as outlines, so the signature needs no font to paint it.
 // Usage: node scripts/build-signature.mjs
 //
 // Reads the letters of the name, the ten digits and the apostrophe out of Kristi and writes
@@ -191,7 +191,7 @@ const rise = Math.round(ascent + (em - (ascent + descent)) / 2);
 
 const out = `// Made by scripts/build-signature.mjs from design-kit/fonts/Kristi-Regular.ttf. Don't edit by hand.
 // The signature as outlines, in the font's units with the baseline at y = 0, so that
-// <art-signature> paints the same hand whether or not the font has arrived.
+// the signature is the same hand whether or not the font has arrived.
 //
 // Kristi is by Birgit Pulk, under the SIL Open Font License (design-kit/fonts/OFL-Kristi.txt).
 export const ink = {

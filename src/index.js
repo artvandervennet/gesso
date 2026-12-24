@@ -1,16 +1,6 @@
-// Gesso web components. Import everything, or import single components by file.
-export * from './art-stroke.js';
-export * from './art-button.js';
-export * from './art-swatch.js';
-export * from './art-canvas.js';
-export * from './art-decor.js';
-export * from './art-tape.js';
-export * from './art-header.js';
-export * from './art-railnav.js';
-export * from './art-gitflow.js';
-export * from './art-theme.js';
-export * from './art-scheme.js';
-export * from './art-password.js';
-export * from './art-share.js';
-export * from './art-signature.js';
+// Gesso's scripts: what a stylesheet can't work out. Import everything, or one file.
+// There are no custom elements here: the controls are artui's, and css/artui.css paints them.
+export * from './header.js';
+export * from './gitflow.js';
+export * from './brush.js';
 export * from './themes.js';

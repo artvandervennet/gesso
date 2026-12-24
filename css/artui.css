@@ -1,0 +1,2093 @@
+/* Gesso for artui: makes artui's components look like Gesso.
+   artui (https://github.com/artvandervennet/artui) is copied into a site as source, each element
+   with a stylesheet of its own. Load this file after Gesso's CSS and after artui's:
+
+     @import "@vandervennet/gesso/artui.css";
+
+   Why this file has no @layer. base.css and layout.css write their rules in @layer gesso.*.
+   artui's stylesheets are in no layer, and a rule in no layer beats every rule in a layer, so a
+   skin in a layer would lose to artui everywhere. This file is in no layer too, and must be
+   imported without layer(). It wins over artui by specificity, never by !important, so the
+   order in which a bundler puts the two files makes no difference:
+
+   - Every component rule names the host twice, artui-dialog:is(artui-dialog), and then the
+     rest of the selector artui uses for the same thing, state and all. That is one type
+     selector more than artui's rule, and still less than a class, so a class of the site's own
+     beats this file as it beats artui.
+   - Where artui's selector is wrapped in :where(), the rest stays in :where() here as well.
+
+   What this file does:
+
+   1. Tokens. artui draws everything from its --artui-* tokens. They are set here from Gesso's
+      roles, on body and on every [data-paint], so they follow a painted band and both schemes.
+      Most of the look comes from this alone, in shadow roots too, where no rule reaches.
+   2. One section per component, in alphabetical order, for what tokens can't say: Gesso's
+      shapes, borders, type and motion, the look of .dialog and .menu on artui's markup.
+
+   What it keeps: the focus ring is Gesso's (3px of --focus). Targets are 44px, but for the remove button
+   of a multi-select's tag, which is 44px tall and as narrow as artui's 24px. Motion is
+   only added under prefers-reduced-motion: no-preference. Under forced colours artui uses the
+   system colours, and nothing here takes them over: colours that would are set only when
+   colours are not forced. A box that Gesso draws with a shadow alone keeps a transparent
+   border, which forced colours make visible. */
+
+
+/* ── Tokens ────────────────────────────────────────────────────────────────── */
+
+/* On body, not :root: a value like var(--surface-raised) is worked out where it is declared, and
+   [data-paint] changes the roles below body. Declared again on every band, it is the band's. */
+body,
+[data-paint] {
+  --artui-bg: var(--surface-raised);
+  --artui-fg: var(--ink);
+  --artui-fg-muted: var(--ink-muted);
+  /* A divider or the edge of a surface, and the edge of a control, which needs 3:1. */
+  --artui-border: var(--rule);
+  --artui-control-border: var(--rule-strong);
+  --artui-hover-bg: var(--accent-wash);
+  --artui-surface-2: var(--surface-sunken);
+  --artui-accent: var(--accent);
+  --artui-accent-fg: var(--on-accent);
+  /* artui works these three out on :root from its own accent, so they are set again here */
+  --artui-focus-ring: 3px solid var(--focus);
+  --artui-selected-bg: var(--accent-wash);
+  --artui-color-info: var(--info);
+  --artui-color-success: var(--success);
+  --artui-color-warning: var(--warning);
+  --artui-color-error: var(--danger);
+  --artui-shadow: var(--shadow-card);
+  --artui-shadow-lg: var(--shadow-card), var(--shadow-lifted);
+  --artui-radius-sm: var(--radius-chip);
+  --artui-radius: var(--radius-chip);
+  --artui-radius-lg: var(--radius-canvas);
+}
+
+/* ── Accordion: <artui-accordion> ──────────────────────────────────────────── */
+
+/* The one card: raised, no outline, a soft shadow. Rules between the items. */
+artui-accordion:is(artui-accordion) {
+  --artui-accordion-trigger-padding: var(--space-3) var(--space-4);
+  --artui-accordion-panel-padding: 0 var(--space-4) var(--space-4) calc(var(--space-4) + 1em + var(--space-2));
+  --artui-accordion-font-weight: var(--weight-bold);
+  border-color: transparent;
+  border-radius: var(--radius-canvas);
+  box-shadow: var(--shadow-card);
+}
+
+artui-accordion:is(artui-accordion) > :is(h1, h2, h3, h4, h5, h6) {
+  line-height: var(--leading-snug);
+}
+
+artui-accordion:is(artui-accordion) > :is(h1, h2, h3, h4, h5, h6) > button:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  artui-accordion:is(artui-accordion) > :is(h1, h2, h3, h4, h5, h6) > button::before {
+    transition: rotate var(--dur-dab) var(--ease-brush);
+  }
+}
+
+/* ── Breadcrumb: <artui-breadcrumb> ────────────────────────────────────────── */
+
+/* The gap leaves room for the focus ring between a link and the separators beside it. */
+artui-breadcrumb:is(artui-breadcrumb) {
+  --artui-breadcrumb-gap: var(--space-2);
+  --artui-breadcrumb-link-padding: 0 var(--space-1);
+}
+
+/* The steps are links like any other in Gesso: the same colour, the same thin underline that
+   thickens under the pointer. */
+artui-breadcrumb:is(artui-breadcrumb) > nav > ol > li > a {
+  color: var(--link);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.22em;
+}
+
+@media (hover: hover) {
+  artui-breadcrumb:is(artui-breadcrumb) > nav > ol > li > a:hover {
+    text-decoration-thickness: 0.18em;
+  }
+}
+
+artui-breadcrumb:is(artui-breadcrumb) > nav > ol > li > a:active {
+  text-decoration-thickness: 0.18em;
+}
+
+artui-breadcrumb:is(artui-breadcrumb) > nav > ol > li > a:focus-visible {
+  outline-offset: 3px;
+}
+
+artui-breadcrumb:is(artui-breadcrumb) > nav > ol > li > a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: var(--weight-bold);
+}
+
+/* ── Button: <artui-button>, and .button for a link ────────────────────────── */
+
+/* A dab of paint. artui's button is a real <button> in its element; a link that has to look
+   like one takes the class: <a class="button" href="…">. Both read the same attributes:
+
+     data-variant  "secondary" (an outline that fills) | "quiet" (a text link that fills with a wash)
+     data-size     "s" | "l"
+     data-nodrip   no drips under a primary button on hover
+     data-emoji    a secondary button with an emoji in its label (see "the ink of the label")
+
+   They go on the control itself, the <button> or the link: that is where artui's React and
+   Vue layers put what you pass them.
+
+   .button is in :where(), so these rules weigh what artui's own weigh plus one type selector,
+   like the rest of this file, and a class of the site's own beats them. */
+artui-button:is(artui-button),
+:where(.button):is(a, button) {
+  --button-base: var(--accent);
+  --button-fill: color-mix(in oklch, var(--accent), black 24%);
+  --button-ink: var(--on-accent);
+  --button-ink-fill: var(--on-accent);
+  --button-ring: transparent;
+  /* The paint that spreads is two round dabs that overlap, each a little off the centre, so
+     its edge is no even oval. Where they sit and how wide they get is said once, here: the
+     paint is cut to them, and so is the new ink of a label that changes colour. At this size
+     the two together reach every corner. */
+  --button-dab-1: closest-side at 45% 43%;
+  --button-dab-2: closest-side at 55% 57%;
+  --button-spread: 180%;
+  --button-padding: var(--space-2) var(--space-6);
+  --button-min-size: 2.75rem; /* 44px target */
+  --button-font-size: var(--step-0);
+}
+
+artui-button:is(artui-button) {
+  position: relative; /* the drips hang off it */
+  --artui-button-gap: var(--space-2);
+  --artui-button-padding: var(--button-padding);
+  --artui-button-min-size: var(--button-min-size);
+  --artui-button-bg: var(--button-base);
+  --artui-button-fg: var(--button-ink);
+  --artui-button-border: transparent;
+  /* hover is the paint that spreads, not a second ground */
+  --artui-button-hover-bg: var(--button-base);
+  --artui-button-radius: var(--radius-dab);
+  --artui-button-pressed-bg: var(--accent);
+  --artui-button-pressed-border: var(--accent);
+  --artui-button-group-gap: var(--space-2);
+}
+
+artui-button:is(artui-button):has(> button[data-variant='secondary']),
+:where(.button[data-variant='secondary']):is(a, button) {
+  --button-base: transparent;
+  --button-fill: var(--accent);
+  --button-ink: var(--accent);
+  --button-ring: var(--accent);
+}
+
+artui-button:is(artui-button):has(> button[data-variant='quiet']),
+:where(.button[data-variant='quiet']):is(a, button) {
+  --button-base: transparent;
+  --button-fill: var(--accent-wash);
+  --button-ink: var(--accent);
+  --button-ink-fill: var(--accent);
+  --button-padding: var(--space-2) var(--space-3);
+}
+
+artui-button:is(artui-button):has(> button[data-size='s']),
+:where(.button[data-size='s']):is(a, button) {
+  --button-padding: var(--space-1) var(--space-4);
+  --button-min-size: 2.25rem;
+  --button-font-size: var(--step--1);
+}
+
+artui-button:is(artui-button):has(> button[data-size='l']),
+:where(.button[data-size='l']):is(a, button) {
+  --button-padding: var(--space-3) var(--space-8);
+  --button-min-size: 3.25rem;
+  --button-font-size: var(--step-1);
+}
+
+/* a quiet button keeps its narrow sides at every size */
+artui-button:is(artui-button):has(> button[data-variant='quiet'][data-size='s']),
+:where(.button[data-variant='quiet'][data-size='s']):is(a, button) {
+  --button-padding: var(--space-1) var(--space-3);
+}
+
+artui-button:is(artui-button):has(> button[data-variant='quiet'][data-size='l']),
+:where(.button[data-variant='quiet'][data-size='l']):is(a, button) {
+  --button-padding: var(--space-3) var(--space-3);
+}
+
+/* A toggle button is an outline while it is off and a dab while it is on: a shape, and artui
+   swaps its icon as well, so the state is never colour alone. It doesn't fill on hover, which
+   would look like the other state. */
+artui-button:is(artui-button):has(> button[aria-pressed]) {
+  --button-base: transparent;
+  --button-ink: var(--accent);
+  --button-ring: var(--accent);
+  --artui-button-hover-bg: var(--accent-wash);
+}
+
+/* The control itself. artui draws most of this from the tokens above; a link has none of
+   it, so it is all said here. */
+artui-button:is(artui-button) > button,
+:where(.button):is(a, button) {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  min-block-size: var(--button-min-size);
+  min-inline-size: var(--button-min-size);
+  padding: var(--button-padding);
+  /* transparent, so forced colours still draw an edge */
+  border: 1px solid transparent;
+  border-radius: var(--radius-dab);
+  box-shadow: inset 0 0 0 2px var(--button-ring);
+  font: var(--weight-bold) var(--button-font-size) / 1.2 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  /* a control: a long press selects no label, and a tap waits for no second tap */
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* artui takes its button's ground and ink from the tokens, and changes them itself while the
+   button is busy or pressed. */
+:where(.button):is(a, button) {
+  background: var(--button-base);
+  color: var(--button-ink);
+}
+
+artui-button:is(artui-button) > button:focus-visible,
+:where(.button):is(a, button):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+artui-button:is(artui-button) > button[data-variant='quiet'],
+:where(.button[data-variant='quiet']):is(a, button) {
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.25em;
+}
+
+/* A button with only an icon in it is as wide as it is tall. CSS can't see a text beside the
+   icon, so the sign is the name such a button must carry: aria-label. */
+artui-button:is(artui-button) > button[aria-label]:has(> :is(svg, [data-artui-icon]):only-child) {
+  padding-inline: var(--space-2);
+}
+
+/* under forced colours the pressed button keeps artui's system pair */
+@media (forced-colors: none) {
+  artui-button:is(artui-button) > button[aria-pressed='true'] {
+    color: var(--on-accent);
+  }
+}
+
+:where(.button):is(a, button):is(:disabled, [aria-disabled='true']) {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* The paint. The button never moves. On hover or keyboard focus, paint spreads from the
+   centre until it's full. A click leaves the focus on the button too, and so does a dialog
+   that closes and hands the focus back: that focus fills nothing, or the button would stay
+   filled until the next click somewhere else. So the fill follows :focus-visible, the focus
+   the outline shows.
+   Only where colours aren't forced: there the button is the system's, with its edge. */
+@media (forced-colors: none) {
+  /* One coat, cut to the two dabs by a mask, so that a paint you can see through is no
+     darker where they overlap. The dabs grow from nothing. Behind the label, in front of the
+     button's own ground. */
+  artui-button:is(artui-button) > button:not([aria-pressed])::before,
+  :where(.button):is(a, button)::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--button-fill);
+    --button-dabs:
+      radial-gradient(var(--button-dab-1), #000 calc(100% - 1px), transparent),
+      radial-gradient(var(--button-dab-2), #000 calc(100% - 1px), transparent);
+    mask-image: var(--button-dabs);
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: 0 0;
+    pointer-events: none;
+  }
+
+  /* A disabled button never fills, and neither does one that is busy. */
+  artui-button:is(artui-button):not([pending]:not([pending='false'])) > button:not([aria-pressed], :disabled, [aria-disabled='true']):focus-visible::before,
+  :where(.button):is(a, button):not(:disabled, [aria-disabled='true']):focus-visible::before {
+    mask-size: var(--button-spread) var(--button-spread);
+  }
+
+  artui-button:is(artui-button):not([pending]:not([pending='false'])) > button:not([aria-pressed], :disabled, [aria-disabled='true']):focus-visible,
+  :where(.button):is(a, button):not(:disabled, [aria-disabled='true']):focus-visible {
+    color: var(--button-ink-fill);
+  }
+
+  /* Hover fills only where there is a pointer that hovers. A phone leaves :hover on the
+     button that was tapped, until the next tap somewhere else, and it would stay filled that
+     long. */
+  @media (hover: hover) and (pointer: fine) {
+    artui-button:is(artui-button):not([pending]:not([pending='false'])) > button:not([aria-pressed], :disabled, [aria-disabled='true']):hover::before,
+    :where(.button):is(a, button):not(:disabled, [aria-disabled='true']):hover::before {
+      mask-size: var(--button-spread) var(--button-spread);
+    }
+
+    artui-button:is(artui-button):not([pending]:not([pending='false'])) > button:not([aria-pressed], :disabled, [aria-disabled='true']):hover,
+    :where(.button):is(a, button):not(:disabled, [aria-disabled='true']):hover {
+      color: var(--button-ink-fill);
+    }
+  }
+
+  /* There, and with reduced motion, the press answers: the button is filled for as long as
+     it is pressed. */
+  @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+    artui-button:is(artui-button):not([pending]:not([pending='false'])) > button:not([aria-pressed], :disabled, [aria-disabled='true']):active::before,
+    :where(.button):is(a, button):not(:disabled, [aria-disabled='true']):active::before {
+      mask-size: var(--button-spread) var(--button-spread);
+    }
+
+    artui-button:is(artui-button):not([pending]:not([pending='false'])) > button:not([aria-pressed], :disabled, [aria-disabled='true']):active,
+    :where(.button):is(a, button):not(:disabled, [aria-disabled='true']):active {
+      color: var(--button-ink-fill);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    artui-button:is(artui-button) > button:not([aria-pressed])::before,
+    :where(.button):is(a, button)::before {
+      transition: mask-size calc(var(--dur-wash) * 1.25) var(--ease-brush);
+    }
+
+    /* The colour changes when the paint is about halfway, coming and going. On a secondary
+       button that is only what isn't a letter, an icon or an underline: for the letters, see
+       "the ink of the label" below. */
+    artui-button:is(artui-button) > button:not([aria-pressed]),
+    :where(.button):is(a, button) {
+      transition: color var(--dur-dab) linear calc(var(--dur-wash) * 0.5);
+    }
+  }
+}
+
+/* The ink of the label. A secondary button's changes colour, and each letter changes where
+   the paint reaches it, not all of them at one moment. So its letters aren't drawn in a
+   colour of their own: they are cut out of a ground in the old ink, over which the same two
+   dabs grow in the new ink, at the pace of the paint.
+   They are cut out at rest too. A browser can draw cut-out letters a little thinner than
+   plain ones (Chrome on a Mac does, for light letters on dark), and a label that went from
+   the one to the other when the pointer arrived would flicker.
+   Not where the browser can't cut a ground to the letters. Not on paper, where grounds are
+   left out. Not where the reader's own colours are forced, which takes the dabs away. Not
+   while the button is busy or dimmed, when artui changes the letters' colour. And not for a
+   label with an emoji in it, which says so with data-emoji: cut out, an emoji is a blot.
+   In each of those the whole label changes colour at one moment, about halfway. */
+@supports (background-clip: text) {
+  @media screen and (forced-colors: none) {
+    /* Five grounds, from the top: the two dabs in the new ink and a coat of the old ink, all
+       three cut to the letters, and under them the two dabs of the paint itself. The paint is
+       a ground of the button here and not the coat behind it, because a coat behind the label
+       would be in front of letters that are a ground. */
+    artui-button:is(artui-button):not([pending]:not([pending='false'])) > button[data-variant='secondary']:not([data-emoji], [aria-pressed], :disabled, [aria-disabled='true']),
+    :where(.button[data-variant='secondary']:not([data-emoji], :disabled, [aria-disabled='true'])):is(a, button) {
+      background-color: transparent;
+      background-image:
+        radial-gradient(var(--button-dab-1), var(--button-ink-fill) calc(100% - 1px), transparent),
+        radial-gradient(var(--button-dab-2), var(--button-ink-fill) calc(100% - 1px), transparent),
+        linear-gradient(var(--button-ink), var(--button-ink)),
+        radial-gradient(var(--button-dab-1), var(--button-fill) calc(100% - 1px), transparent),
+        radial-gradient(var(--button-dab-2), var(--button-fill) calc(100% - 1px), transparent);
+      background-clip: text, text, text, border-box, border-box;
+      background-origin: border-box;
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 0 0, 0 0, 100% 100%, 0 0, 0 0;
+      -webkit-text-fill-color: transparent;
+    }
+
+    artui-button:is(artui-button):not([pending]:not([pending='false'])) > button[data-variant='secondary']:not([data-emoji], [aria-pressed], :disabled, [aria-disabled='true'])::before,
+    :where(.button[data-variant='secondary']:not([data-emoji], :disabled, [aria-disabled='true'])):is(a, button)::before {
+      content: none;
+    }
+
+    artui-button:is(artui-button):not([pending]:not([pending='false'])) > button[data-variant='secondary']:not([data-emoji], [aria-pressed], :disabled, [aria-disabled='true']):focus-visible,
+    :where(.button[data-variant='secondary']:not([data-emoji], :disabled, [aria-disabled='true'])):is(a, button):focus-visible {
+      background-size: var(--button-spread) var(--button-spread), var(--button-spread) var(--button-spread), 100% 100%, var(--button-spread) var(--button-spread), var(--button-spread) var(--button-spread);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      artui-button:is(artui-button):not([pending]:not([pending='false'])) > button[data-variant='secondary']:not([data-emoji], [aria-pressed], :disabled, [aria-disabled='true']):hover,
+      :where(.button[data-variant='secondary']:not([data-emoji], :disabled, [aria-disabled='true'])):is(a, button):hover {
+        background-size: var(--button-spread) var(--button-spread), var(--button-spread) var(--button-spread), 100% 100%, var(--button-spread) var(--button-spread), var(--button-spread) var(--button-spread);
+      }
+    }
+
+    @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+      artui-button:is(artui-button):not([pending]:not([pending='false'])) > button[data-variant='secondary']:not([data-emoji], [aria-pressed], :disabled, [aria-disabled='true']):active,
+      :where(.button[data-variant='secondary']:not([data-emoji], :disabled, [aria-disabled='true'])):is(a, button):active {
+        background-size: var(--button-spread) var(--button-spread), var(--button-spread) var(--button-spread), 100% 100%, var(--button-spread) var(--button-spread), var(--button-spread) var(--button-spread);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      artui-button:is(artui-button):not([pending]:not([pending='false'])) > button[data-variant='secondary']:not([data-emoji], [aria-pressed], :disabled, [aria-disabled='true']),
+      :where(.button[data-variant='secondary']:not([data-emoji], :disabled, [aria-disabled='true'])):is(a, button) {
+        transition:
+          color var(--dur-dab) linear calc(var(--dur-wash) * 0.5),
+          background-size calc(var(--dur-wash) * 1.25) var(--ease-brush);
+      }
+    }
+  }
+}
+
+/* Two drips of a primary button's paint hang behind a shutter that opens downwards on hover
+   or keyboard focus. Their shapes are the brush engine's, drawn once. Under <artui-button>
+   they hang off the element, because the button's own ::after is artui's spinner. */
+@media (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  artui-button:is(artui-button):not([pending]:not([pending='false'])):has(> button:not([data-variant], [data-nodrip], [aria-pressed], :disabled, [aria-disabled='true']))::after,
+  :where(.button:not([data-variant], [data-nodrip], :disabled, [aria-disabled='true'])):is(a, button)::after {
+    content: '';
+    position: absolute;
+    inset: calc(100% - 2px) 0 auto;
+    block-size: 22px;
+    background: var(--button-fill);
+    mask-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%227%22 height=%2222%22 viewBox=%220 -3 7 22%22%3E%3Cfilter id=%22r%22 x=%22-5%25%22 y=%22-30%25%22 width=%22110%25%22 height=%22160%25%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.09 0.27%22 numOctaves=%222%22 seed=%223%22 result=%22n%22/%3E%3CfeDisplacementMap in=%22SourceGraphic%22 in2=%22n%22 scale=%221.2%22 xChannelSelector=%22R%22 yChannelSelector=%22G%22/%3E%3C/filter%3E%3Cpath d=%22M7 -3 V0 C3.9 4 3.5 11 6.7 15.2 A3.5 3.5 0 1 1 0.4 15.2 C3.5 11 3.2 4 0 0 V-3 Z%22 filter=%22url(%23r)%22/%3E%3C/svg%3E'), url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%226%22 height=%2218%22 viewBox=%220 -3 6 18%22%3E%3Cfilter id=%22r%22 x=%22-5%25%22 y=%22-30%25%22 width=%22110%25%22 height=%22160%25%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.09 0.27%22 numOctaves=%222%22 seed=%228%22 result=%22n%22/%3E%3CfeDisplacementMap in=%22SourceGraphic%22 in2=%22n%22 scale=%221.2%22 xChannelSelector=%22R%22 yChannelSelector=%22G%22/%3E%3C/filter%3E%3Cpath d=%22M6 -3 V0 C3.3 4 3 8 5.7 11.6 A3 3 0 1 1 0.3 11.6 C3 8 2.7 4 0 0 V-3 Z%22 filter=%22url(%23r)%22/%3E%3C/svg%3E');
+    mask-repeat: no-repeat;
+    mask-position: 31% 0, 68% 0;
+    mask-size: 7px 22px, 6px 18px;
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path var(--dur-dab) var(--ease-brush);
+    pointer-events: none;
+  }
+
+  artui-button:is(artui-button):not([pending]:not([pending='false'])):has(> button:not([data-variant], [data-nodrip], [aria-pressed], :disabled, [aria-disabled='true']):focus-visible)::after,
+  :where(.button:not([data-variant], [data-nodrip], :disabled, [aria-disabled='true'])):is(a, button):focus-visible::after {
+    clip-path: inset(0);
+    transition: clip-path var(--dur-drip) var(--ease-drip) calc(var(--dur-wash) * 0.5);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    artui-button:is(artui-button):not([pending]:not([pending='false'])):has(> button:not([data-variant], [data-nodrip], [aria-pressed], :disabled, [aria-disabled='true']):hover)::after,
+    :where(.button:not([data-variant], [data-nodrip], :disabled, [aria-disabled='true'])):is(a, button):hover::after {
+      clip-path: inset(0);
+      transition: clip-path var(--dur-drip) var(--ease-drip) calc(var(--dur-wash) * 0.5);
+    }
+  }
+}
+
+/* On the deep paint a secondary button takes the ink colour. */
+[data-paint='deep'] artui-button:is(artui-button):has(> button[data-variant='secondary']),
+[data-paint='deep'] :where(.button[data-variant='secondary']):is(a, button) {
+  --accent: var(--ink);
+  --accent-wash: color-mix(in oklch, var(--ink) 14%, transparent);
+}
+
+/* ── Card: <artui-card> ────────────────────────────────────────────────────── */
+
+/* A stretched canvas: raised, no outline, standing off the wall by its shadow alone. */
+artui-card:is(artui-card) {
+  --artui-card-bg: var(--surface-raised);
+  --artui-card-fg: var(--ink);
+  --artui-card-border-color: transparent;
+  --artui-card-radius: var(--radius-canvas);
+  --artui-card-padding: var(--space-6);
+  /* hover lifts the canvas; its ground stays */
+  --artui-card-hover-bg: var(--surface-raised);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  box-shadow: var(--shadow-card);
+}
+
+artui-card:is(artui-card) > :is(h2, h3) {
+  margin: 0;
+  font-size: var(--step-2);
+}
+
+artui-card:is(artui-card) > p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+/* A picture that comes first, or anything marked data-card-media, is the canvas's face: it
+   runs to the edges, 4 by 3, with a rule under it. */
+artui-card:is(artui-card) > :is(:is(img, picture, video):first-child, [data-card-media]) {
+  display: block;
+  inline-size: calc(100% + 2 * var(--artui-card-padding));
+  max-inline-size: none;
+  aspect-ratio: 4 / 3;
+  margin: calc(-1 * var(--artui-card-padding)) calc(-1 * var(--artui-card-padding)) var(--space-2);
+  border-block-end: 1px solid var(--rule);
+  border-start-start-radius: var(--radius-canvas);
+  border-start-end-radius: var(--radius-canvas);
+  background: var(--canvas);
+  object-fit: cover;
+  overflow: hidden;
+}
+
+/* The ring is around the whole canvas, clear of its shadow. */
+artui-card:is(artui-card):has(a[href][data-card-link]:focus-visible),
+artui-card:is(artui-card):not(:has([data-card-link])):has(:is(h1, h2, h3, h4, h5, h6, [role='heading']) a[href]:focus-visible) {
+  outline-offset: 3px;
+}
+
+/* A press lifts a linked canvas by its shadow and doesn't scale it, so a finger that only
+   starts a scroll on it moves nothing. */
+artui-card:is(artui-card):has(a[href][data-card-link]:active),
+artui-card:is(artui-card):not(:has([data-card-link])):has(:is(h1, h2, h3, h4, h5, h6, [role='heading']) a[href]:active) {
+  box-shadow: var(--shadow-tape), var(--shadow-lifted);
+}
+
+/* On hover a linked canvas grows a little, in place: it is scaled, not resized, so the
+   canvases around it stay exactly where they are. It stays in front of its neighbours until
+   its shadow has settled back: z-index waits that long. Hover is for a pointer that hovers: a
+   phone leaves :hover on the canvas that was tapped. */
+@media (prefers-reduced-motion: no-preference) {
+  artui-card:is(artui-card) {
+    transition:
+      scale var(--dur-wash) var(--ease-settle),
+      box-shadow var(--dur-wash) var(--ease-settle),
+      z-index 0s var(--dur-wash);
+    transition-behavior: allow-discrete;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    artui-card:is(artui-card):has(a[href][data-card-link]:hover),
+    artui-card:is(artui-card):not(:has([data-card-link])):has(:is(h1, h2, h3, h4, h5, h6, [role='heading']) a[href]:hover) {
+      z-index: 1;
+      scale: 1.01;
+      box-shadow: var(--shadow-tape), var(--shadow-lifted);
+      transition-delay: 0s;
+    }
+  }
+}
+
+/* the heading is the link: in the ink, and underlined only when pointed at or pressed */
+artui-card:is(artui-card) :is(h2, h3, h4) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+artui-card:is(artui-card) :is(h2, h3, h4) a:active {
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  artui-card:is(artui-card) :is(h2, h3, h4) a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.2em;
+  }
+}
+
+/* ── Combobox: <artui-combobox> ────────────────────────────────────────────── */
+
+/* artui works the two colours out on :root, from its own accent, so they are set again here.
+   What matches the typed text is marked as Gesso marks selected text. */
+artui-combobox:is(artui-combobox) {
+  --artui-combobox-label-gap: var(--space-1);
+  --artui-combobox-field-padding: var(--space-2) var(--space-3);
+  --artui-combobox-clear-size: 2.75rem;
+  --artui-combobox-listbox-gap: var(--space-2);
+  --artui-combobox-listbox-padding: var(--space-2);
+  --artui-combobox-option-min-height: 2.75rem;
+  --artui-combobox-option-padding: var(--space-2) var(--space-3);
+  --artui-combobox-option-gap: var(--space-3);
+  --artui-combobox-active-bg: var(--accent-wash);
+  --artui-combobox-match-bg: var(--highlight);
+}
+
+artui-combobox:is(artui-combobox) > label {
+  font-weight: var(--weight-medium);
+}
+
+/* Gesso's field. The clear button's border is as thick, so its hover wash stays inside the edge. */
+artui-combobox:is(artui-combobox) > input,
+artui-combobox:is(artui-combobox) > button {
+  border-width: 1.5px;
+}
+
+artui-combobox:is(artui-combobox) > input:focus-visible {
+  outline-offset: 3px;
+}
+
+/* The list is a .menu */
+artui-combobox:is(artui-combobox) > :where([role="listbox"]) {
+  border-color: transparent;
+  box-shadow: var(--shadow-card), var(--shadow-lifted);
+  font: var(--weight-medium) var(--step--1)/1.25 var(--font-body);
+}
+
+/* The option the arrow keys are on. The list clips, so the ring is inside. */
+artui-combobox:is(artui-combobox) :where([role="option"])[aria-selected="true"] {
+  outline-offset: -3px;
+}
+
+artui-combobox:is(artui-combobox) :where(.artui-combobox-group-label) {
+  font-size: inherit;
+  font-weight: var(--weight-bold);
+}
+
+/* ── Datepicker: <artui-datepicker> ────────────────────────────────────────── */
+
+/* The hover tint is a token, not a rule: artui leaves it out on the chosen day and on a day
+   that can't be chosen, and a :hover rule here would paint over both. */
+artui-datepicker:is(artui-datepicker) {
+  --artui-dp-hover-bg: var(--accent-wash);
+  --artui-dp-heading-font-weight: var(--weight-regular);
+  --artui-dp-weekday-font-weight: var(--weight-medium);
+  --artui-dp-transition-duration: var(--dur-dab);
+  --artui-dp-transition-easing: var(--ease-brush);
+}
+
+/* the label, the field and the error message are the page's own: Gesso's form look */
+artui-datepicker:is(artui-datepicker) > label {
+  font-weight: var(--weight-medium);
+}
+
+artui-datepicker:is(artui-datepicker) > input[type="date"] {
+  border-width: 1.5px;
+}
+
+artui-datepicker:is(artui-datepicker) > input[type="date"]:focus-visible {
+  outline-offset: 3px;
+}
+
+artui-datepicker:is(artui-datepicker) > [data-artui-error-message] {
+  font-size: var(--step--1);
+  font-weight: var(--weight-medium);
+}
+
+artui-datepicker:is(artui-datepicker)::part(trigger):focus-visible {
+  outline-offset: -3px;
+}
+
+/* The calendar is a .menu: raised, no outline, lifted. Its size and its place are artui's. */
+artui-datepicker:is(artui-datepicker)::part(dialog) {
+  border-color: transparent;
+  box-shadow: var(--shadow-card), var(--shadow-lifted);
+}
+
+artui-datepicker:is(artui-datepicker)::part(heading) {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: var(--leading-snug);
+}
+
+artui-datepicker:is(artui-datepicker)::part(nav-button):focus-visible,
+artui-datepicker:is(artui-datepicker)::part(close-button):focus-visible {
+  outline-offset: -3px;
+}
+
+artui-datepicker:is(artui-datepicker)::part(day) {
+  border-radius: var(--radius-chip);
+}
+
+/* The chosen day is a dab of paint, and bold: not colour alone. */
+artui-datepicker:is(artui-datepicker)::part(selected) {
+  border-radius: var(--radius-dab);
+  font-weight: var(--weight-bold);
+}
+
+/* ── Dialog: <artui-dialog> ────────────────────────────────────────────────── */
+
+/* A .dialog: the one card, lifted, on a darkened page. */
+artui-dialog:is(artui-dialog) {
+  --artui-dialog-width: min(32rem, calc(100vw - 2 * var(--gutter)));
+  --artui-dialog-max-width: calc(100vw - 2 * var(--gutter));
+  --artui-dialog-backdrop-bg: color-mix(in oklch, var(--neutral-950) 55%, transparent);
+  --artui-dialog-backdrop-filter: none;
+  --artui-dialog-title-font-weight: var(--weight-regular);
+}
+
+artui-dialog:is(artui-dialog) > dialog {
+  max-block-size: calc(100dvh - 2 * var(--gutter));
+  padding: var(--space-8);
+  border-color: transparent;
+}
+
+artui-dialog:is(artui-dialog) > dialog[open] {
+  gap: var(--space-4);
+}
+
+artui-dialog:is(artui-dialog) > dialog > :is(h1, h2, h3, h4, h5, h6, [role="heading"]):first-child {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: var(--leading-snug);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+artui-dialog:is(artui-dialog) > dialog > [data-artui-description] {
+  font-size: inherit;
+}
+
+/* The cross is centred on the first line of the title, which is larger here than artui's. Not
+   in an alert dialog: there a close command is an answer, a button like the others. */
+artui-dialog:is(artui-dialog):where(:not([alert])) > dialog > :is([command="close"], [command="request-close"]) {
+  margin-block-start: calc((var(--step-2) * var(--leading-snug) - 2.75rem) / 2);
+}
+
+artui-dialog:is(artui-dialog):where(:not([alert])) > dialog > :is([command="close"], [command="request-close"]):focus-visible {
+  outline-offset: 3px;
+}
+
+/* A row of buttons, .actions, ends the dialog as it ends a .dialog */
+artui-dialog:is(artui-dialog) > dialog > .actions {
+  justify-content: flex-end;
+  margin-block-start: var(--space-4);
+}
+
+/* artui's React and Vue layers put the content in a wrapper, and draw the cancel button of an
+   alert dialog themselves: the dialog's gap, and a secondary art-button. */
+artui-dialog:is(artui-dialog) :where(dialog > .artui-dialog-body > * + *) {
+  margin-block-start: var(--space-4);
+}
+
+artui-dialog:is(artui-dialog) :where(dialog .artui-dialog-cancel) {
+  padding: var(--space-2) var(--space-6);
+  background: transparent;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-dab);
+  color: var(--accent);
+  font: var(--weight-bold) var(--step-0)/1.2 var(--font-body);
+}
+
+artui-dialog:is(artui-dialog) :where(dialog .artui-dialog-cancel):focus-visible {
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  artui-dialog:is(artui-dialog) > dialog[open] {
+    animation-duration: var(--dur-dab);
+    animation-timing-function: var(--ease-settle);
+  }
+}
+
+/* ── Disclosure: <artui-disclosure> ────────────────────────────────────────── */
+
+/* The content is clipped while it slides, so the room around it has to hold Gesso's focus
+   ring: 3px, 3px away. */
+artui-disclosure:is(artui-disclosure) {
+  --artui-disclosure-toggle-padding: var(--space-2);
+  --artui-disclosure-gap: var(--space-2);
+  --artui-disclosure-duration: var(--dur-dab);
+  --artui-disclosure-easing: var(--ease-brush);
+  --artui-disclosure-clip-margin: var(--space-2);
+}
+
+artui-disclosure:is(artui-disclosure) > :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+}
+
+artui-disclosure:is(artui-disclosure) > details > summary,
+artui-disclosure:is(artui-disclosure) > :is(h1, h2, h3, h4, h5, h6) > button {
+  border-radius: var(--radius-chip);
+}
+
+artui-disclosure:is(artui-disclosure) > details > summary {
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+}
+
+/* Inside the toggle: the content starts right under it, and a ring around it would run through
+   the first line. */
+artui-disclosure:is(artui-disclosure) > details > summary:focus-visible,
+artui-disclosure:is(artui-disclosure) > :is(h1, h2, h3, h4, h5, h6) > button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* ── Dropdown menu: <artui-menu>, <artui-menubar> ──────────────────────────── */
+
+/* A context menu is an <artui-menu> too: its area keeps the look of what is in it. A submenu
+   starts clear of the menu it opens from: the offset counts from the item, so it takes in the
+   padding beside it. */
+:is(artui-menu, artui-menubar):is(artui-menu, artui-menubar) {
+  --artui-dropdown-item-padding: 0 var(--space-3);
+  --artui-dropdown-content-padding: var(--space-2);
+  --artui-dropdown-sub-offset: var(--space-3);
+}
+
+/* Under forced colours artui writes the open item in the system's highlight colours, but while
+   the pointer is on it, its background is still the hover token: light letters on a light wash. */
+@media (forced-colors: active) {
+  artui-menubar:is(artui-menubar),
+  artui-menu:is(artui-menu) :where([popover]) {
+    --artui-hover-bg: Highlight;
+  }
+}
+
+/* The button that opens the menu looks like a secondary art-button: an outline in the accent. */
+artui-menu:is(artui-menu) > :where(button[commandfor]) {
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-6);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-dab);
+  color: var(--accent);
+  font: var(--weight-bold) var(--step-0)/1.2 var(--font-body);
+}
+
+artui-menu:is(artui-menu) > :where(button[commandfor]):focus-visible {
+  outline-offset: 3px;
+}
+
+/* The menubar is the one card, lying down, and its buttons look like the items they open. */
+artui-menubar:is(artui-menubar) {
+  background: var(--surface-raised);
+  border-color: transparent;
+  box-shadow: var(--shadow-card);
+}
+
+artui-menubar:is(artui-menubar) > :where(button[commandfor]) {
+  font: var(--weight-medium) var(--step--1)/1.25 var(--font-body);
+}
+
+artui-menubar:is(artui-menubar) > :where(button[commandfor]):focus-visible {
+  outline-offset: -3px;
+}
+
+/* The menu is a .menu */
+:is(artui-menu, artui-menubar):is(artui-menu, artui-menubar) :where([popover]) {
+  min-width: max(12rem, var(--artui-dropdown-trigger-width, 0px));
+  border-color: transparent;
+  box-shadow: var(--shadow-card), var(--shadow-lifted);
+}
+
+:is(artui-menu, artui-menubar):is(artui-menu, artui-menubar) :where([focusgroup~="menu"] > button) {
+  min-block-size: 2.75rem;
+  gap: var(--space-3);
+  font: var(--weight-medium) var(--step--1)/1.25 var(--font-body);
+}
+
+:is(artui-menu, artui-menubar):is(artui-menu, artui-menubar) :where([focusgroup~="menu"] > button):focus-visible {
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(artui-menu, artui-menubar):is(artui-menu, artui-menubar) :where([popover]) {
+    transition-duration: var(--dur-dab);
+    transition-timing-function: var(--ease-settle);
+  }
+}
+
+/* ── Error summary: <artui-error-summary> ──────────────────────────────────── */
+
+/* The one card, with the bar in the danger colour that every error message has. */
+artui-error-summary:is(artui-error-summary) {
+  --artui-error-summary-padding: var(--space-4) var(--space-6);
+  --artui-error-summary-gap: var(--space-1);
+  --artui-error-summary-radius: var(--radius-canvas);
+  /* 44px for a mouse too, not only for fingers */
+  --artui-error-summary-target-size: 2.75rem;
+  border-color: transparent;
+  border-inline-start: 4px solid var(--danger);
+  box-shadow: var(--shadow-card);
+}
+
+artui-error-summary:is(artui-error-summary):focus-visible {
+  outline-offset: 3px;
+}
+
+/* One size whatever its level: a page's h2 is far too big in a box this small. */
+artui-error-summary:is(artui-error-summary) > :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-snug);
+  letter-spacing: -0.01em;
+}
+
+artui-error-summary:is(artui-error-summary) > ul a {
+  font-weight: var(--weight-medium);
+}
+
+artui-error-summary:is(artui-error-summary) > ul a:focus-visible {
+  outline-offset: 3px;
+}
+
+/* ── Field: <artui-field> ──────────────────────────────────────────────────── */
+
+artui-field:is(artui-field) {
+  --artui-field-gap: var(--space-1);
+  --artui-field-label-weight: var(--weight-medium);
+  --artui-field-small-size: var(--step--1);
+  --artui-field-control-padding: var(--space-2) var(--space-3);
+  --artui-field-control-min-height: 2.75rem;
+}
+
+/* A plain control the page wrote: Gesso's field. A component in the field draws its own. */
+artui-field:is(artui-field) > :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea) {
+  border-width: 1.5px;
+}
+
+artui-field:is(artui-field) > :where(input, select, textarea):focus-visible {
+  outline-offset: 3px;
+}
+
+/* A .form-message that is an alert: ink beside a bar in the danger colour. artui's mark stays,
+   because it carries the word "Error:" for screen readers. The padding is the room after the
+   bar plus the room artui's mark hangs in. */
+artui-field:is(artui-field) > [data-artui-error-message] {
+  padding-inline-start: calc(var(--space-3) + 0.85 * 1.65em);
+  border-inline-start: 4px solid var(--danger);
+  color: var(--ink);
+}
+
+artui-field:is(artui-field) > [data-artui-error-message]:not(:empty)::before {
+  color: var(--danger);
+}
+
+/* ── File upload: <artui-file-upload> ──────────────────────────────────────── */
+
+/* artui works the two colours out on :root, from its own accent, so they are set again here. */
+artui-file-upload:is(artui-file-upload) {
+  --artui-file-upload-gap: var(--space-2);
+  --artui-file-upload-button-size: 2.75rem;
+  --artui-file-upload-hover-bg: var(--accent-wash);
+  --artui-file-upload-drop-padding: var(--space-6);
+  --artui-file-upload-drop-font-size: var(--step-0);
+  --artui-file-upload-dragging-bg: var(--accent-wash);
+}
+
+/* The button in it is the control, so the input is not a field as well: base.css draws one. */
+artui-file-upload:is(artui-file-upload) > input {
+  inline-size: auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+artui-file-upload:is(artui-file-upload) > input:focus-visible {
+  outline-offset: 3px;
+}
+
+/* It looks like a secondary art-button: an outline in the accent. */
+artui-file-upload:is(artui-file-upload) > input::file-selector-button {
+  margin-inline-end: var(--space-3);
+  padding: var(--space-2) var(--space-6);
+  background: transparent;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-dab);
+  color: var(--accent);
+  font: var(--weight-bold) var(--step-0)/1.2 var(--font-body);
+}
+
+/* The drop area has a field's edge, dashed. */
+artui-file-upload:is(artui-file-upload)[drop-area]:not([drop-area="false"]):defined::before {
+  border-width: 1.5px;
+}
+
+artui-file-upload:is(artui-file-upload)[drop-area]:not([drop-area="false"]):defined::after {
+  font-size: var(--step--1);
+}
+
+artui-file-upload:is(artui-file-upload)[drop-area]:not([drop-area="false"]):defined[data-dragging]::after {
+  font-weight: var(--weight-medium);
+}
+
+/* A chosen file is a small card. A refused one keeps artui's thick red edge. */
+artui-file-upload:is(artui-file-upload) [data-artui-file-list] > li {
+  padding-block: var(--space-2);
+  padding-inline: var(--space-4) var(--space-2);
+  background: var(--surface-raised);
+  border-color: transparent;
+  border-radius: var(--radius-canvas);
+  box-shadow: var(--shadow-card);
+}
+
+artui-file-upload:is(artui-file-upload) [data-artui-file-name] {
+  font-weight: var(--weight-medium);
+}
+
+artui-file-upload:is(artui-file-upload) [data-artui-file-size] {
+  font-size: var(--step--1);
+}
+
+artui-file-upload:is(artui-file-upload) [data-artui-file-error] {
+  font-size: var(--step--1);
+  font-weight: var(--weight-medium);
+}
+
+artui-file-upload:is(artui-file-upload) [data-artui-remove] {
+  font: var(--weight-medium) var(--step--1)/1.25 var(--font-body);
+}
+
+artui-file-upload:is(artui-file-upload) [data-artui-remove]:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  artui-file-upload:is(artui-file-upload) > input::file-selector-button,
+  artui-file-upload:is(artui-file-upload) [data-artui-remove],
+  artui-file-upload:is(artui-file-upload)[drop-area]::before {
+    transition-duration: var(--dur-dab);
+    transition-timing-function: var(--ease-brush);
+  }
+}
+
+/* artui makes the edge of an invalid button 2px here, which this one always has. */
+@media (forced-colors: active) {
+  artui-file-upload:is(artui-file-upload) > input[aria-invalid="true"]::file-selector-button {
+    border-width: 3px;
+  }
+}
+
+/* ── Image: <artui-image> ──────────────────────────────────────────────────── */
+
+/* artui has no stylesheet for it. The picture keeps its shape when the reset narrows it
+   (max-width: 100% with the width and height it was given), and has canvas corners. */
+artui-image:is(artui-image) > img {
+  block-size: auto;
+  border-radius: var(--radius-canvas);
+}
+
+/* ── Meter: <artui-meter> ──────────────────────────────────────────────────── */
+
+/* The rail of a progress bar. A good value is --success, which is the accent, but not on the
+   deep paint: there the accent is the colour of a warning. A worse value is in the colour of a
+   warning or an error, and artui asks for a text beside it that says so. The colours are set
+   again because artui works them out on :root, from its own; under forced colours it sets the
+   system's on the meter itself, which wins. */
+artui-meter:is(artui-meter) {
+  --artui-meter-height: var(--space-3);
+  --artui-meter-track-bg: var(--surface-sunken);
+  --artui-meter-track-border: var(--rule-strong);
+  --artui-meter-optimum-bg: var(--success);
+  --artui-meter-suboptimum-bg: var(--warning);
+  --artui-meter-even-less-good-bg: var(--danger);
+  --artui-meter-gap: var(--space-1) var(--space-3);
+}
+
+artui-meter:is(artui-meter) > .artui-meter-label {
+  font-weight: var(--weight-medium);
+}
+
+artui-meter:is(artui-meter) > [data-artui-value] {
+  font-size: var(--step--1);
+}
+
+/* ── Nav: <artui-nav>, and .header around one ──────────────────────────────── */
+
+/* Quiet links in a row. The one you are at is bolder and darker and has a brushstroke under
+   it: never colour alone. */
+artui-nav:is(artui-nav) {
+  --artui-nav-gap: var(--space-2);
+  --artui-nav-link-padding: var(--space-2) var(--space-3);
+  --artui-nav-toggle-icon-size: 1.25rem;
+}
+
+artui-nav:is(artui-nav) > nav a {
+  position: relative;
+  min-block-size: 2.75rem;
+  border-radius: 2px;
+  color: var(--ink-muted);
+  font: var(--weight-medium) var(--step--1) / 1.25 var(--font-body);
+}
+
+artui-nav:is(artui-nav) > nav a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+artui-nav:is(artui-nav) > nav a:active {
+  color: var(--ink);
+}
+
+/* hover where a pointer hovers; on a phone, which leaves :hover on what was tapped, the press */
+@media (hover: hover) and (pointer: fine) {
+  artui-nav:is(artui-nav) > nav a:hover {
+    background: none;
+    color: var(--ink);
+  }
+}
+
+artui-nav:is(artui-nav) > nav a[aria-current] {
+  color: var(--ink);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+/* The brushstroke: always the theme's partner pigment, whatever paint the navigation is on.
+   Its shape is css/decor.css's; without that file it is a plain bar. */
+artui-nav:is(artui-nav) > nav a[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset-inline: calc(var(--space-3) - 3px);
+  inset-block-start: calc(50% + 0.75em);
+  block-size: 0.5rem;
+  background: var(--nav-stroke, var(--pigment-partner));
+  mask: var(--shape-stroke, none) 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+@keyframes nav-stroke-in {
+  from { clip-path: inset(-50% 100% -50% 0); }
+  to { clip-path: inset(-50% 0 -50% 0); }
+}
+
+/* painted in from the left each time you arrive */
+@media (prefers-reduced-motion: no-preference) {
+  artui-nav:is(artui-nav) > nav a[aria-current]::after {
+    animation: nav-stroke-in var(--dur-stroke) var(--ease-brush) both;
+  }
+}
+
+@media (forced-colors: active) {
+  artui-nav:is(artui-nav) > nav a[aria-current]::after {
+    block-size: 2px;
+    background: CanvasText;
+    mask: none;
+  }
+}
+
+/* The menu button: its word, and artui's three lines that become a cross. No edge. */
+artui-nav:is(artui-nav) > nav > button[command='--toggle'] {
+  flex-direction: row-reverse;
+  gap: var(--space-2);
+  min-block-size: 2.75rem;
+  padding: 0 var(--space-1);
+  border-color: transparent;
+  border-radius: 2px;
+  color: var(--ink);
+  font: var(--weight-medium) var(--step--1) / 1 var(--font-body);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+artui-nav:is(artui-nav) > nav > button[command='--toggle']:hover {
+  background: none;
+}
+
+artui-nav:is(artui-nav) > nav > button[command='--toggle']:active {
+  opacity: 0.6;
+}
+
+artui-nav:is(artui-nav) > nav > button[command='--toggle']:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* folded: bigger lines, one under the other */
+artui-nav:is(artui-nav)[data-folded] > nav a {
+  padding-inline: 0;
+  font-size: var(--step-0);
+}
+
+artui-nav:is(artui-nav)[data-folded] > nav a[aria-current]::after {
+  inset-inline: -3px;
+}
+
+/* The page header: sticky, a wordmark, an <artui-nav>, and the actions that must be reachable
+   at once. It is a painted band like the ones under it (data-paint), and paintHeader()
+   (components/header.js) repaints it as the page scrolls: see there for the markup.
+   --header-height is the least it is tall. */
+.header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  display: flex;
+  align-items: stretch;
+  column-gap: var(--space-6);
+  box-sizing: border-box;
+  min-block-size: var(--header-height, 3.5rem);
+  /* as wide as the canvas, with the page gutter, or the notch where that is deeper */
+  padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px), calc((100% - var(--canvas-max)) / 2 + var(--gutter)));
+  background-color: var(--header-ground, var(--surface));
+  color: var(--ink);
+  /* it is repainted in step with the scroll, so the timed fade Gesso gives a painted element is off */
+  transition: none;
+}
+
+/* The wordmark, the links and the menu button are as tall as the bar, so the seam of a
+   repaint runs through all three at the same height. */
+.header > .wordmark {
+  display: flex;
+  align-items: center;
+  margin-inline-end: auto;
+  color: var(--ink);
+  font: var(--step-1) / 1 var(--font-display);
+  text-decoration: none;
+  white-space: nowrap;
+  /* the hero's title flying up to become the wordmark: it comes in as the title lands */
+  opacity: var(--wordmark-in, 1);
+}
+
+.header > .wordmark:active {
+  opacity: calc(var(--wordmark-in, 1) * 0.6);
+}
+
+.header > .wordmark:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+/* until the title has landed the wordmark is hidden for real, so it can't take the focus */
+.header[data-wordmark-away] > .wordmark {
+  visibility: hidden;
+}
+
+/* A logo in the wordmark: an <img> or an inline <svg> inside the link, before the name. One
+   and a half times the name's type size. */
+.header > .wordmark > :is(img, svg) {
+  flex: none;
+  block-size: 1.5em;
+  inline-size: auto;
+  margin-inline-end: 0.4em;
+}
+
+.header > .actions {
+  display: flex;
+  /* the bar is one row: layout.css lets other .actions wrap */
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* on a phone the wordmark, the actions and "Menu" share one narrow row */
+@media (width < 48rem) {
+  .header {
+    column-gap: var(--space-3);
+  }
+}
+
+.header > artui-nav:is(artui-nav) {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.header > artui-nav:is(artui-nav) > nav {
+  flex-wrap: nowrap;
+  align-items: stretch;
+  min-inline-size: 0;
+}
+
+.header > artui-nav:is(artui-nav):not([data-folded]) > nav :where(ul, ol) {
+  align-items: stretch;
+  gap: 0 clamp(var(--space-3), 3vw, var(--space-8));
+  scrollbar-width: none;
+}
+
+:where(.header) > artui-nav:is(artui-nav):where(:not([data-folded])) > nav :where(li) {
+  display: flex;
+  align-items: stretch;
+}
+
+.header > artui-nav:is(artui-nav):not([data-folded]) > nav a {
+  padding: 0;
+}
+
+.header > artui-nav:is(artui-nav):not([data-folded]) > nav a[aria-current]::after {
+  inset-inline: -3px;
+}
+
+/* an action that folds into the menu stands in the row like the links, in the middle of the bar */
+.header > artui-nav:is(artui-nav):not([data-folded]) > nav :where([data-fold]) {
+  align-items: center;
+}
+
+/* Folded: the menu button comes last in the bar, after the actions. The links hang under the
+   bar, over the page: they take no room in the layout. If they pushed the page down, closing
+   the menu after you picked a link would pull the page back up, and the section you asked for
+   would end up behind the header. */
+.header > artui-nav:is(artui-nav)[data-folded] {
+  order: 1;
+  margin-inline-end: calc(-1 * var(--space-1));
+}
+
+.header > artui-nav:is(artui-nav)[data-folded] > nav > button[command='--toggle'] + * {
+  position: absolute;
+  inset: 100% 0 auto;
+  align-items: flex-start;
+  box-sizing: border-box;
+  padding: var(--space-1) max(var(--gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) var(--space-4);
+  background: var(--surface);
+  box-shadow: 0 1px 0 var(--rule), var(--shadow-lifted);
+}
+
+.header > artui-nav:is(artui-nav)[data-folded] > nav :where([data-fold]) {
+  margin-block: var(--space-3) var(--space-1);
+}
+
+/* The menu is painted down from the bar: a wipe from its top edge, which moves nothing. */
+@media (prefers-reduced-motion: no-preference) {
+  .header > artui-nav:is(artui-nav)[data-folded] > nav > button[command='--toggle'] + * {
+    clip-path: inset(0 0 -4rem 0);
+    transition: clip-path var(--dur-wash) var(--ease-brush), display var(--dur-wash) allow-discrete;
+  }
+
+  .header > artui-nav:is(artui-nav)[data-folded]:not([data-open]) > nav > button[command='--toggle'] + * {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  @starting-style {
+    .header > artui-nav:is(artui-nav)[data-folded][data-open] > nav > button[command='--toggle'] + * {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+}
+
+/* The drips on the bottom edge, in the header's own paint, over a wet edge a shade darker.
+   Their shapes and their run are css/decor.css's. paintHeader() says when they hang there
+   (data-dripping), how far (--drip-height) and how much the next band cuts off (--drip-cut). */
+.header::before,
+.header::after {
+  content: '';
+  position: absolute;
+  inset: calc(100% - 1px) 0 auto;
+  block-size: var(--drip-height, 4rem);
+  background: var(--drip-paint, var(--surface));
+  clip-path: inset(0 0 var(--drip-cut, 0px) 0);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.header::before {
+  translate: 0 2px;
+  background: color-mix(in oklch, var(--drip-paint, var(--surface)), black 16%);
+}
+
+.header[data-dripping]::before,
+.header[data-dripping]::after {
+  visibility: visible;
+}
+
+/* The open menu covers the bar's bottom edge, so there is nothing for drips to hang from. */
+.header:has(> artui-nav[data-open])::before,
+.header:has(> artui-nav[data-open])::after {
+  visibility: hidden;
+}
+
+/* The repaint. While a section boundary passes behind the header, the new paint comes up
+   through it as a soft, wet blend, in step with the scroll. --from and --to are where the
+   blend starts and ends, as fractions of the header's height (old paint above --from, new
+   paint below --to), and --fresh-surface and the other --fresh-* are the new paint and its
+   inks. The paints are mixed in OKLCH, so the blend never passes through grey. */
+.header[data-repainting] {
+  background-image: linear-gradient(to bottom, var(--surface) calc(var(--from) * 100%), var(--fresh-surface) calc(var(--to) * 100%));
+  background-image: linear-gradient(to bottom in oklch, var(--surface) calc(var(--from) * 100%), var(--fresh-surface) calc(var(--to) * 100%));
+}
+
+/* The words change colour with the paint behind them. They can't blend the way the paint
+   does: half-faded words on a half-way colour are unreadable. So each is in the old paint's
+   ink above the middle of the blend and in the new paint's ink below it, with a thin soft
+   seam between the two: its letters are cut out of a ground that is those two inks. */
+@supports (background-clip: text) {
+  @media (forced-colors: none) {
+    .header[data-repainting] > .wordmark,
+    .header[data-repainting] > artui-nav:is(artui-nav):not([data-folded]) > nav a,
+    .header[data-repainting] > artui-nav:is(artui-nav) > nav > button[command='--toggle'] {
+      --seam: calc((var(--from) + var(--to)) / 2 * 100%);
+      background-image: linear-gradient(to bottom, var(--ink-above) calc(var(--seam) - 6%), var(--ink-below) calc(var(--seam) + 6%));
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header[data-repainting] > .wordmark,
+    .header[data-repainting] > artui-nav:is(artui-nav) > nav a[aria-current],
+    .header[data-repainting] > artui-nav:is(artui-nav) > nav > button[command='--toggle'] {
+      --ink-above: var(--ink);
+      --ink-below: var(--fresh-ink);
+    }
+
+    .header[data-repainting] > artui-nav:is(artui-nav) > nav a:not([aria-current]) {
+      --ink-above: var(--ink-muted);
+      --ink-below: var(--fresh-ink-muted);
+    }
+
+    /* the menu button's lines are a coat under a mask: the same two inks */
+    .header[data-repainting] > artui-nav:is(artui-nav) > nav > button[command='--toggle']::before {
+      background-image: linear-gradient(to bottom, var(--ink) calc(var(--seam) - 6%), var(--fresh-ink) calc(var(--seam) + 6%));
+    }
+  }
+}
+
+/* ── Number field: <artui-number-field> ────────────────────────────────────── */
+
+/* artui works these two out on :root, from its own colours, so they are set again here. */
+artui-number-field:is(artui-number-field) {
+  --artui-number-field-button-size: 2.75rem;
+  --artui-number-field-hover-bg: var(--accent-wash);
+  --artui-number-field-unit-color: var(--ink-muted);
+}
+
+/* The box around the row is Gesso's field. The buttons' borders are as thick as its edge: the
+   clear ones keep the hover wash inside it, the other two divide the row. */
+artui-number-field:is(artui-number-field)::before,
+artui-number-field:is(artui-number-field) > button {
+  border-width: 1.5px;
+}
+
+artui-number-field:is(artui-number-field):has(> input:focus-visible)::before {
+  outline-offset: 3px;
+}
+
+artui-number-field:is(artui-number-field) > button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Forced colours paint the clear borders of the input and the buttons, and those lie on the
+   box's edge and wipe it out. So the box comes on top there, see-through. */
+@media (forced-colors: active) {
+  artui-number-field:is(artui-number-field)::before,
+  artui-number-field:is(artui-number-field):has(> input[readonly])::before {
+    z-index: 1;
+    background: transparent;
+    pointer-events: none;
+  }
+}
+
+/* ── Option group: <artui-option-group> ────────────────────────────────────── */
+
+/* artui works its colours out on :root, from its own accent, so they are set again here.
+   A card has no outline until it is chosen. Its transparent border shows in forced colours. */
+artui-option-group:is(artui-option-group) {
+  --artui-option-group-gap: var(--space-2);
+  --artui-option-group-option-gap: var(--space-2);
+  --artui-option-group-inline-gap: var(--space-6);
+  --artui-option-group-target-size: 2.75rem;
+  --artui-option-group-hint-size: var(--step--1);
+  --artui-option-group-description-size: var(--step--1);
+  --artui-option-group-error-color: var(--danger);
+  --artui-option-group-card-padding: var(--space-3) var(--space-4);
+  --artui-option-group-card-border: transparent;
+  --artui-option-group-card-radius: var(--radius-canvas);
+  --artui-option-group-card-bg: var(--surface-raised);
+  --artui-option-group-card-hover-bg: var(--accent-wash);
+  --artui-option-group-card-checked-border: var(--accent);
+  --artui-option-group-card-checked-bg: var(--accent-wash);
+}
+
+artui-option-group:is(artui-option-group) > :where(fieldset > legend) {
+  font-weight: var(--weight-medium);
+}
+
+artui-option-group:is(artui-option-group) :where([data-artui-description]) {
+  color: var(--ink-muted);
+  font-weight: var(--weight-regular);
+}
+
+/* The same message as a field's: ink beside a bar in the danger colour. */
+artui-option-group:is(artui-option-group) :where([data-artui-error-message], [data-artui-validation-message]) {
+  padding-inline-start: calc(var(--space-3) + 0.85 * 1.65em);
+  border-inline-start: 4px solid var(--danger);
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+
+artui-option-group:is(artui-option-group) :where(:is([data-artui-error-message], [data-artui-validation-message]):not(:empty))::before {
+  color: var(--danger);
+}
+
+artui-option-group:is(artui-option-group) :where(input[type="radio"]):focus,
+artui-option-group:is(artui-option-group) :where(input[type="checkbox"]):focus-visible {
+  outline-offset: 3px;
+}
+
+/* The one card. A chosen one gets the accent edge, and its radio or checkbox is the mark. */
+artui-option-group:is(artui-option-group):where([variant="cards"]) :where(label:not([data-artui-select-all]):has(> input:is([type="radio"], [type="checkbox"]))) {
+  box-shadow: var(--shadow-card);
+}
+
+/* Twice as thick as well as red, like an invalid field. */
+artui-option-group:is(artui-option-group):where([variant="cards"][data-invalid]) :where(label:not([data-artui-select-all]):has(> input:is([type="radio"], [type="checkbox"]))) {
+  box-shadow: inset 0 0 0 1px var(--danger), var(--shadow-card);
+}
+
+artui-option-group:is(artui-option-group):where([variant="cards"]) :where(label:not([data-artui-select-all]):has(> input:is([type="radio"], [type="checkbox"]))):has(:checked) {
+  box-shadow: inset 0 0 0 1px var(--accent), var(--shadow-card);
+}
+
+artui-option-group:is(artui-option-group):where([variant="cards"]) :where(label:not([data-artui-select-all]):has(> input:is([type="radio"], [type="checkbox"]))):is(:has(input[type="radio"]:focus), :has(input[type="checkbox"]:focus-visible)) {
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  artui-option-group:is(artui-option-group):where([variant="cards"]) :where(label:has(> input:is([type="radio"], [type="checkbox"]))) {
+    transition-duration: var(--dur-dab);
+    transition-timing-function: var(--ease-brush);
+  }
+}
+
+/* ── Pagination: <artui-pagination> ────────────────────────────────────────── */
+
+/* The current page is a dab of paint, and bold: not colour alone. The list clips, so it keeps
+   room for a focus ring 3px away; the gap is as wide, or that room would lie over the arrows
+   and take a strip off their targets. */
+artui-pagination:is(artui-pagination) {
+  --artui-pagination-gap: var(--space-2);
+  --artui-pagination-focus-room: var(--space-2);
+  --artui-pagination-current-bg: var(--accent);
+  --artui-pagination-current-border: var(--accent);
+}
+
+artui-pagination:is(artui-pagination) > nav :is(a, button):focus-visible {
+  outline-offset: 3px;
+}
+
+artui-pagination:is(artui-pagination) > nav :is(a, button)[aria-current="page"] {
+  border-radius: var(--radius-dab);
+  font-weight: var(--weight-bold);
+}
+
+@media (forced-colors: none) {
+  artui-pagination:is(artui-pagination) > nav :is(a, button)[aria-current="page"] {
+    color: var(--on-accent);
+  }
+}
+
+/* ── Password: <artui-password> ────────────────────────────────────────────── */
+
+/* Gesso's field, with the eye at its end. The eye is muted until it is pointed at or pressed,
+   and gets no ground of its own inside the field. */
+artui-password:is(artui-password) {
+  --artui-password-toggle-size: 2.75rem;
+  --artui-password-icon-size: 1.25rem;
+  --artui-password-toggle-color: var(--ink-muted);
+  --artui-password-toggle-hover-bg: transparent;
+  --artui-password-label-gap: var(--space-1);
+}
+
+artui-password:is(artui-password) > label {
+  font-weight: var(--weight-medium);
+}
+
+artui-password:is(artui-password) > input {
+  padding-block: var(--space-2);
+  padding-inline-start: var(--space-3);
+  background: var(--surface-raised);
+  border-width: 1.5px;
+  border-radius: var(--radius-chip);
+}
+
+artui-password:is(artui-password) > input:focus-visible {
+  outline-offset: 3px;
+}
+
+artui-password:is(artui-password) > button {
+  border-radius: var(--radius-chip);
+}
+
+artui-password:is(artui-password) > button:focus-visible {
+  outline-offset: -3px;
+}
+
+artui-password:is(artui-password) > button:active:not(:disabled) {
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  artui-password:is(artui-password) > button:hover:not(:disabled) {
+    color: var(--ink);
+  }
+}
+
+/* ── Popover: <artui-popover> ──────────────────────────────────────────────── */
+
+/* The one card, lifted, as far from its button as a .menu. */
+artui-popover:is(artui-popover) {
+  --artui-popover-offset: var(--space-2);
+  --artui-popover-padding: var(--space-4);
+}
+
+artui-popover:is(artui-popover) > :where([popover]) {
+  border-color: transparent;
+  box-shadow: var(--shadow-card), var(--shadow-lifted);
+}
+
+artui-popover:is(artui-popover) > :where([popover]):focus-visible {
+  outline-offset: 3px;
+}
+
+/* A title in a box this small is a step down from a dialog's. */
+artui-popover:is(artui-popover) > :where([popover]) > :where(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-snug);
+}
+
+artui-popover:is(artui-popover) > :where([popover]) > :where([command="hide-popover"], [popovertargetaction="hide"]):focus-visible {
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  artui-popover:is(artui-popover) > :where([popover]) {
+    transition-duration: var(--dur-dab);
+    transition-timing-function: var(--ease-settle);
+  }
+}
+
+/* ── Progress: <artui-progress> ────────────────────────────────────────────── */
+
+/* Paint in a sunken rail with an input's edge: the accent reads on the sunken ground, and not
+   on --rule-strong. The colours are set again because artui works them out on :root, from its
+   own; under forced colours it sets the system's on the bar itself, which wins. */
+artui-progress:is(artui-progress) {
+  --artui-progress-height: var(--space-3);
+  --artui-progress-track-bg: var(--surface-sunken);
+  --artui-progress-track-border: var(--rule-strong);
+  --artui-progress-fill-bg: var(--accent);
+  --artui-progress-gap: var(--space-1) var(--space-3);
+}
+
+artui-progress:is(artui-progress) > .artui-progress-label {
+  font-weight: var(--weight-medium);
+}
+
+artui-progress:is(artui-progress) > [data-artui-value] {
+  font-size: var(--step--1);
+}
+
+/* ── Scheme: <artui-scheme> ────────────────────────────────────────────────── */
+
+/* One quiet button: a dab of paint that shows the scheme (hollow for light, full for dark,
+   half for the system) and the scheme in words. No edge of its own. */
+artui-scheme:is(artui-scheme) {
+  --artui-scheme-gap: var(--space-2);
+  --artui-scheme-padding-inline: var(--space-2);
+  --artui-scheme-indicator-size: 1rem;
+  --artui-scheme-target-size: 2.75rem;
+}
+
+artui-scheme:is(artui-scheme) > button {
+  border-color: transparent;
+  border-radius: var(--radius-chip);
+  color: var(--ink);
+  font: var(--weight-medium) var(--step--1) / 1 var(--font-body);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+artui-scheme:is(artui-scheme) > button:focus-visible {
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  artui-scheme:is(artui-scheme) > button:hover {
+    background: var(--accent-wash);
+  }
+}
+
+/* a dab, not a circle */
+artui-scheme:is(artui-scheme) .artui-scheme-indicator {
+  border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%;
+}
+
+/* The three radios: a quiet group with a rule around it. */
+artui-scheme:is(artui-scheme) > fieldset {
+  border-color: var(--rule);
+  border-radius: var(--radius-chip);
+}
+
+artui-scheme:is(artui-scheme) > fieldset > legend {
+  font-size: var(--step--1);
+  font-weight: var(--weight-medium);
+}
+
+/* ── Select: <artui-select> ────────────────────────────────────────────────── */
+
+/* The list of several choices is drawn in a shadow root, where the padding comes from tokens. */
+artui-select:is(artui-select) {
+  --artui-select-caret-color: var(--ink);
+  --artui-select-content-padding: var(--space-2);
+  --artui-select-option-padding: 0 var(--space-3);
+}
+
+artui-select:is(artui-select) > :where(label) {
+  font-weight: var(--weight-medium);
+}
+
+/* One choice: the native <select>, in Gesso's field look. */
+artui-select:is(artui-select) > select:where(:not([multiple])) {
+  border-width: 1.5px;
+}
+
+artui-select:is(artui-select) > select:where(:not([multiple])):focus-visible {
+  outline-offset: 3px;
+}
+
+/* Several choices: artui draws the field and the list itself. The offset is for the ring the
+   field gets while the button in it has the focus. */
+artui-select:is(artui-select)::part(control) {
+  border-width: 1.5px;
+  outline-offset: 3px;
+}
+
+artui-select:is(artui-select)::part(listbox) {
+  border-color: transparent;
+  box-shadow: var(--shadow-card), var(--shadow-lifted);
+}
+
+artui-select:is(artui-select)::part(option) {
+  min-block-size: 2.75rem;
+  font-size: var(--step--1);
+  font-weight: var(--weight-medium);
+}
+
+artui-select:is(artui-select)::part(option):focus-visible {
+  outline-offset: -3px;
+}
+
+artui-select:is(artui-select)::part(group-label) {
+  font-size: var(--step--1);
+  font-weight: var(--weight-bold);
+}
+
+artui-select:is(artui-select)::part(tag) {
+  font-size: var(--step--1);
+}
+
+/* artui gives the two small buttons of a multi-select 24px, the least WCAG 2.5.8 asks. Clearing
+   everything gets the full 44px. A tag's remove button stays as narrow as the tag allows, and
+   takes the height of the control around it through an unseen ::before. */
+artui-select:is(artui-select)::part(clear-all) {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+}
+
+artui-select:is(artui-select)::part(tag-remove) {
+  position: relative;
+}
+
+artui-select:is(artui-select)::part(tag-remove)::before {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  block-size: 2.75rem;
+  translate: 0 -50%;
+}
+
+/* ── Share: <artui-share> ──────────────────────────────────────────────────── */
+
+artui-share:is(artui-share) {
+  --artui-share-gap: var(--space-2);
+  --artui-share-button-padding: var(--space-2) var(--space-6);
+  --artui-share-field-padding: var(--space-2) var(--space-3);
+}
+
+/* Its own button is an outline in the accent, like a secondary button. Only a button written
+   straight inside it: one inside an <artui-button> there is that button's to draw. */
+artui-share:is(artui-share) > button {
+  border-color: transparent;
+  border-radius: var(--radius-dab);
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--accent);
+  color: var(--accent);
+  font: var(--weight-bold) var(--step-0) / 1.2 var(--font-body);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+artui-share:is(artui-share) > button:focus-visible {
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  artui-share:is(artui-share) > button:hover {
+    background: var(--accent-wash);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  artui-share:is(artui-share) > button {
+    transition: background-color var(--dur-dab) var(--ease-brush);
+  }
+}
+
+/* The link to copy by hand, where the clipboard refuses: Gesso's field. */
+artui-share:is(artui-share)::part(manual) {
+  gap: var(--space-1);
+}
+
+artui-share:is(artui-share)::part(label) {
+  font-size: inherit;
+  font-weight: var(--weight-medium);
+}
+
+artui-share:is(artui-share)::part(address) {
+  background: var(--surface-raised);
+  border-width: 1.5px;
+  border-radius: var(--radius-chip);
+  text-overflow: ellipsis;
+}
+
+artui-share:is(artui-share)::part(address):focus-visible {
+  outline-offset: 3px;
+}
+
+/* ── Skip link: <artui-skip-link> ──────────────────────────────────────────── */
+
+/* Gesso's .skip-link: a dab of the accent in the corner. Its box has no border; this one keeps
+   artui's, transparent, for forced colours, and takes it off the padding. */
+artui-skip-link:is(artui-skip-link) {
+  --artui-skip-link-inset: var(--space-4);
+  --artui-skip-link-padding: calc(var(--space-2) - 2px) calc(var(--space-4) - 2px);
+  --artui-skip-link-bg: var(--accent);
+  --artui-skip-link-fg: var(--on-accent);
+  --artui-skip-link-border: transparent;
+}
+
+artui-skip-link:is(artui-skip-link) > a:focus {
+  /* clear of the notch when the phone lies on its side */
+  inset-inline-start: max(var(--space-4), env(safe-area-inset-left, 0px));
+  border-radius: var(--radius-dab);
+  box-shadow: none;
+  font-weight: var(--weight-regular);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.22em;
+  outline-offset: 3px;
+}
+
+/* ── Slider: <artui-slider> ────────────────────────────────────────────────── */
+
+/* The fill and the thumb's ring are the accent; the rail is an input's border, artui's own
+   choice. Under forced colours artui leaves these tokens out and uses the system's colours. */
+artui-slider:is(artui-slider) {
+  --artui-slider-fill-color: var(--accent);
+  --artui-slider-thumb-ring-color: var(--accent);
+  --artui-slider-thumb-ring-width: 3px;
+}
+
+artui-slider:is(artui-slider)::part(min-label),
+artui-slider:is(artui-slider)::part(max-label),
+artui-slider:is(artui-slider)::part(value) {
+  font-size: var(--step--1);
+  font-weight: var(--weight-medium);
+}
+
+/* ── Switch: <artui-switch> ────────────────────────────────────────────────── */
+
+/* Off is an outline with its thumb at the start, on is a filled track with its thumb at the
+   end, so the two differ without colour. artui works these colours out on :root, from its own
+   accent, so they are set again here. */
+artui-switch:is(artui-switch) {
+  --artui-switch-border-width: 1.5px;
+  --artui-switch-radius: var(--radius-round);
+  --artui-switch-track-border: var(--rule-strong);
+  --artui-switch-track-bg: var(--surface-raised);
+  --artui-switch-thumb-bg: var(--rule-strong);
+  --artui-switch-checked-bg: var(--accent);
+  --artui-switch-checked-thumb-bg: var(--on-accent);
+  --artui-switch-gap: var(--space-3);
+  --artui-switch-duration: var(--dur-dab);
+  /* 44px for a mouse too, not only for fingers */
+  --artui-switch-target-size: 2.75rem;
+}
+
+artui-switch:is(artui-switch) > input:focus-visible {
+  outline-offset: 3px;
+}
+
+/* The state in words, a note beside the switch */
+artui-switch:is(artui-switch):where([state-text])::after {
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  font-weight: var(--weight-medium);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  artui-switch:is(artui-switch) > input,
+  artui-switch:is(artui-switch) > input::before {
+    transition-timing-function: var(--ease-brush);
+  }
+}
+
+/* ── Table: <artui-table> ──────────────────────────────────────────────────── */
+
+/* The plain table of base.css. Every token that holds a colour is set again here: artui works
+   them out on :root, from its own colours, before this file's reach the page. */
+artui-table:is(artui-table) {
+  --artui-table-cell-padding: var(--space-2) var(--space-3);
+  --artui-table-row-rule: 1px solid var(--rule);
+  --artui-table-header-rule: 1px solid var(--rule);
+  --artui-table-header-font-weight: var(--weight-bold);
+  /* A cell that sticks covers what scrolls under it, so it has the paint of the ground the
+     table lies on. In a card, set it to --surface-raised. */
+  --artui-table-header-bg: var(--surface);
+  --artui-table-selected-bg: var(--accent-wash);
+  --artui-table-sort-gap: var(--space-2);
+}
+
+artui-table:is(artui-table):focus-visible {
+  outline-offset: 3px;
+}
+
+artui-table:is(artui-table) :where(thead th) > :where(button):focus-visible {
+  outline-offset: -3px;
+}
+
+artui-table:is(artui-table) :where(th, td) :where(input[type="checkbox"]):focus-visible {
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  artui-table:is(artui-table) > :where(table) > :where(tbody) {
+    transition: opacity var(--dur-dab) var(--ease-brush);
+  }
+}
+
+/* ── Tabs: <artui-tabs> ────────────────────────────────────────────────────── */
+
+/* Gesso's .tabs. Its labels stand --space-6 apart; here half of that is padding, so a short
+   label still makes a 44px target and the focus ring stays off the letters. artui works its
+   colours out on :root, from its own palette: set here, they are the band's. */
+artui-tabs:is(artui-tabs) {
+  --artui-tabs-tab-padding: 0 var(--space-2);
+  --artui-tabs-tab-gap: var(--space-2);
+  --artui-tabs-fg: var(--ink-muted);
+  --artui-tabs-selected-fg: var(--ink);
+  --artui-tabs-indicator-size: 3px;
+  --artui-tabs-indicator-color: var(--accent);
+  --artui-tabs-list-border: 1px solid var(--rule);
+  --artui-tabs-panel-space: var(--space-4);
+  /* in a grid or a flex row too, a long tab list scrolls instead of widening the page */
+  min-inline-size: 0;
+}
+
+artui-tabs:is(artui-tabs)[orientation="vertical"] {
+  --artui-tabs-tab-padding: 0 var(--space-3);
+  --artui-tabs-tab-gap: var(--space-1);
+  --artui-tabs-panel-space: var(--space-6);
+}
+
+artui-tabs:is(artui-tabs) > [role="tablist"] {
+  scrollbar-width: none;
+}
+
+artui-tabs:is(artui-tabs) > [role="tablist"] > [role="tab"] {
+  min-inline-size: 2.75rem;
+  font-weight: var(--weight-medium);
+}
+
+artui-tabs:is(artui-tabs) > [role="tablist"] > [role="tab"][aria-selected="true"] {
+  font-weight: var(--weight-bold);
+}
+
+artui-tabs:is(artui-tabs) > [role="tablist"] > [role="tab"]:focus-visible {
+  outline-offset: -3px;
+}
+
+/* The ink comes up under the pointer, with no wash behind it. */
+@media (hover: hover) {
+  artui-tabs:is(artui-tabs) > [role="tablist"] > [role="tab"]:where(:not([aria-disabled="true"], [aria-selected="true"], :disabled)):hover {
+    background: none;
+    color: var(--ink);
+  }
+}
+
+artui-tabs:is(artui-tabs) > [role="tablist"] > [role="tab"]:where(:not([aria-disabled="true"], :disabled)):active {
+  color: var(--ink);
+}
+
+artui-tabs:is(artui-tabs) > [role="tabpanel"]:focus-visible {
+  outline-offset: 3px;
+}
+
+/* ── Toast: <artui-toaster> ────────────────────────────────────────────────── */
+
+artui-toaster:is(artui-toaster) {
+  --artui-toast-font-size: var(--step--1);
+  --artui-toast-description-font-size: var(--step--1);
+  --artui-toast-button-font-size: var(--step--1);
+}
+
+/* The one card, lifted. Its outline goes, but not at the start: there the edge is the bar in
+   the colour of the message, as wide as the one on a .form-message.
+   --_row is the height artui centres the icon and the title on, that of the buttons. It makes
+   both 44px on a touch screen only; here they are 44px everywhere. */
+artui-toaster:is(artui-toaster)::part(toast) {
+  --_row: 2.75rem;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  padding-inline-start: var(--space-3);
+  border-block-color: transparent;
+  border-inline-end-color: transparent;
+  border-inline-start-width: 4px;
+  border-radius: var(--radius-canvas);
+  box-shadow: var(--shadow-card), var(--shadow-lifted);
+}
+
+artui-toaster:is(artui-toaster)::part(title) {
+  font-weight: var(--weight-bold);
+}
+
+artui-toaster:is(artui-toaster)::part(action),
+artui-toaster:is(artui-toaster)::part(close) {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  border-radius: var(--radius-chip);
+  outline-offset: 3px;
+}
+
+/* The action is the way out of the message: a label in the accent, on its wash. */
+artui-toaster:is(artui-toaster)::part(action) {
+  padding-inline: var(--space-3);
+  color: var(--accent);
+  font-weight: var(--weight-bold);
+}
+
+/* ── Tooltip: <artui-tooltip> ──────────────────────────────────────────────── */
+
+/* The one card, lifted, in the size of a label. artui swaps the page's colours instead, and
+   works them out on :root, so they are set here. */
+artui-tooltip:is(artui-tooltip) {
+  --artui-tooltip-bg: var(--surface-raised);
+  --artui-tooltip-fg: var(--ink);
+  --artui-tooltip-offset: var(--space-2);
+  --artui-tooltip-padding: var(--space-2) var(--space-3);
+  --artui-tooltip-font-size: var(--step--1);
+}
+
+artui-tooltip:is(artui-tooltip) > :where([role="tooltip"]) {
+  border: 1px solid transparent;
+  border-radius: var(--radius-canvas);
+  box-shadow: var(--shadow-card), var(--shadow-lifted);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  artui-tooltip:is(artui-tooltip) > :where([role="tooltip"]) {
+    transition-duration: var(--dur-dab);
+    transition-timing-function: var(--ease-settle);
+  }
+}
+
+/* ── Tree: <artui-tree> ────────────────────────────────────────────────────── */
+
+/* A row is 44px tall with a mouse too, and the arrow that opens a branch is a target of its
+   own, so it is as wide as the row is tall. The colours are set again because artui works them
+   out on :root, from its own accent. */
+artui-tree:is(artui-tree) {
+  --artui-tree-row-size: 2.75rem;
+  --artui-tree-toggle-size: 2.75rem;
+  --artui-tree-indent: var(--space-6);
+  --artui-tree-row-padding-inline: var(--space-1);
+  --artui-tree-gap: 0px;
+  --artui-tree-selected-bg: var(--accent-wash);
+  --artui-tree-selected-mark: var(--accent);
+}
+
+/* Bold beside the bar and the wash, as the chosen tab and the chosen day are. */
+artui-tree:is(artui-tree) :is([aria-selected="true"] > [data-artui-tree-row], a[aria-current="page"][data-artui-tree-row]) {
+  font-weight: var(--weight-bold);
+}
+
+artui-tree:is(artui-tree) :is(li[role="treeitem"]:focus-visible > [data-artui-tree-row], a[data-artui-tree-row]:focus-visible) {
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  artui-tree:is(artui-tree) [data-artui-tree-toggle]::before {
+    transition: rotate var(--dur-dab) var(--ease-brush);
+  }
+}

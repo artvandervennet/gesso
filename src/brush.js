@@ -1,4 +1,4 @@
-// Shared paint engine for Gesso components.
+// Gesso's paint engine: the shapes the decoration is made of.
 // Everything is seeded, so the same seed always paints the same stroke (stable SSR, stable screenshots).
 
 /** Small, fast seeded PRNG. */
@@ -177,15 +177,3 @@ export function dripShape(w, len) {
 }
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/** Build a constructable stylesheet once per component class. */
-export function sheet(css) {
-  const s = new CSSStyleSheet();
-  s.replaceSync(css);
-  return s;
-}
-
-/** Register without throwing when a bundle loads twice. */
-export function define(name, ctor) {
-  if (!customElements.get(name)) customElements.define(name, ctor);
-}

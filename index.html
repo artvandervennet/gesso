@@ -5,43 +5,62 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#005c3f">
   <title>Gesso — the design system of vandervennet.art</title>
-  <meta name="description" content="Gesso is Art Van der Vennet's design system: paint-named tokens, web components and the rules behind vandervennet.art.">
+  <meta name="description" content="Gesso is Art Van der Vennet's design system: paint-named tokens, a skin for artui's components, painted decoration and the rules behind vandervennet.art.">
   <link rel="stylesheet" href="css/fonts.css">
   <script>try { const t = localStorage.getItem('gesso-theme'); if (t) document.documentElement.dataset.theme = t; const s = localStorage.getItem('gesso-scheme'); if (s) document.documentElement.dataset.scheme = s; } catch {}</script>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/decor.css">
+  <link rel="stylesheet" href="css/artui-demo.css">
+  <link rel="stylesheet" href="css/artui.css">
   <link rel="stylesheet" href="css/docs.css">
-  <script type="module" src="components/index.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <artui-skip-link><a href="#main">Skip to content</a></artui-skip-link>
 
-  <art-header label="On this page" data-paint="deep">
-    <a slot="wordmark" href="#top">Gesso</a>
-    <a href="#principles">Principles</a>
-    <a href="#pigments">Pigments</a>
-    <a href="#type">Type</a>
-    <a href="#shape">Space and shape</a>
-    <a href="#motion">Animation</a>
-    <a href="#components">Components</a>
-    <a href="#gitflow">Gitflow</a>
-    <a href="#voice">Voice</a>
-    <a href="#designers">For designers</a>
-    <a href="#install">Install</a>
-    <art-scheme slot="actions" remember></art-scheme>
-  </art-header>
+  <header class="header" data-paint="deep">
+    <a class="wordmark" href="#top">Gesso</a>
+    <artui-nav spy>
+      <nav aria-label="On this page">
+        <button type="button" commandfor="page-sections" command="--toggle">Menu</button>
+        <ul id="page-sections">
+          <li><a href="#principles">Principles</a></li>
+          <li><a href="#pigments">Pigments</a></li>
+          <li><a href="#type">Type</a></li>
+          <li><a href="#shape">Shape</a></li>
+          <li><a href="#motion">Animation</a></li>
+          <li><a href="#components">Decoration</a></li>
+          <li><a href="#gitflow">Gitflow</a></li>
+          <li><a href="#voice">Voice</a></li>
+          <li><a href="#designers">Designers</a></li>
+          <li><a href="#artui">artui</a></li>
+          <li><a href="#install">Install</a></li>
+        </ul>
+      </nav>
+    </artui-nav>
+    <div class="actions">
+      <artui-scheme remember storage-key="gesso-scheme">
+        <button type="button">
+          <span class="artui-scheme-indicator" aria-hidden="true"></span>
+          <span data-artui-when="auto">System</span>
+          <span data-artui-when="light">Light</span>
+          <span data-artui-when="dark">Dark</span>
+        </button>
+      </artui-scheme>
+    </div>
+  </header>
 
   <div class="band hero" data-paint="deep" id="top">
     <div class="inner">
-      <h1 data-wordmark><art-stroke pigment="stroke" seed="gesso" animate>Gesso</art-stroke></h1>
-      <p class="lead">The primer under everything on vandervennet.art. Tokens, web components and the rules for using them.</p>
+      <h1 data-wordmark><span class="stroke" data-pigment="stroke" data-animate>Gesso</span></h1>
+      <p class="lead">The primer under everything on vandervennet.art. Tokens, a skin for artui's components, painted decoration and the rules for using them.</p>
       <div class="actions">
-        <art-button size="l"><a href="#pigments">Start with the pigments</a></art-button>
-        <art-button size="l" variant="secondary"><a href="#components">Browse components</a></art-button>
+        <a class="button" data-size="l" href="#pigments">Start with the pigments</a>
+        <a class="button" data-variant="secondary" data-size="l" href="#artui">Browse components</a>
       </div>
     </div>
-    <art-drip class="band-drip" pigment="--surface" seed="hero" count="9" stagger flush></art-drip>
+    <span class="drip band-drip" data-pigment="surface"></span>
   </div>
 
   <main id="main" tabindex="-1">
@@ -73,7 +92,14 @@
         <p class="intro">Every website picks a theme. A theme is three pigments: a brand colour, a partner that goes with it, and a complement from across the colour wheel. Everything else is generated from those three, so each theme fits together on its own. Try them here.</p>
         </div>
         <div class="section-body">
-        <art-theme remember label="Theme for this page"></art-theme>
+        <artui-option-group class="theme-picker" variant="cards" orientation="horizontal">
+          <fieldset>
+            <legend>Theme for this page</legend>
+            <label><input type="radio" name="theme" value="studio"> Studio</label>
+            <label><input type="radio" name="theme" value="harbour"> Harbour</label>
+            <label><input type="radio" name="theme" value="plum"> Plum</label>
+          </fieldset>
+        </artui-option-group>
 
         <h3>The three pigments</h3>
         <div class="swatches" id="theme-swatches"></div>
@@ -91,17 +117,17 @@
         <h3>Brand shades</h3>
         <p>The greys are shades of the brand colour, from gesso white down to near black, so they sit quietly next to it. 600 is the brand itself.</p>
         <div class="swatches small space-6-above">
-          <art-swatch size="s" token="--neutral-50" name="50" code="Gesso"></art-swatch>
-          <art-swatch size="s" token="--neutral-100" name="100"></art-swatch>
-          <art-swatch size="s" token="--neutral-200" name="200"></art-swatch>
-          <art-swatch size="s" token="--neutral-300" name="300"></art-swatch>
-          <art-swatch size="s" token="--neutral-400" name="400"></art-swatch>
-          <art-swatch size="s" token="--neutral-500" name="500"></art-swatch>
-          <art-swatch size="s" token="--neutral-600" name="600" code="Brand"></art-swatch>
-          <art-swatch size="s" token="--neutral-700" name="700"></art-swatch>
-          <art-swatch size="s" token="--neutral-800" name="800"></art-swatch>
-          <art-swatch size="s" token="--neutral-900" name="900"></art-swatch>
-          <art-swatch size="s" token="--neutral-950" name="950" code="Text"></art-swatch>
+          <button type="button" class="swatch" data-size="s" data-token="--neutral-50" data-code="Gesso">50</button>
+          <button type="button" class="swatch" data-size="s" data-token="--neutral-100">100</button>
+          <button type="button" class="swatch" data-size="s" data-token="--neutral-200">200</button>
+          <button type="button" class="swatch" data-size="s" data-token="--neutral-300">300</button>
+          <button type="button" class="swatch" data-size="s" data-token="--neutral-400">400</button>
+          <button type="button" class="swatch" data-size="s" data-token="--neutral-500">500</button>
+          <button type="button" class="swatch" data-size="s" data-token="--neutral-600" data-code="Brand">600</button>
+          <button type="button" class="swatch" data-size="s" data-token="--neutral-700">700</button>
+          <button type="button" class="swatch" data-size="s" data-token="--neutral-800">800</button>
+          <button type="button" class="swatch" data-size="s" data-token="--neutral-900">900</button>
+          <button type="button" class="swatch" data-size="s" data-token="--neutral-950" data-code="Text">950</button>
         </div>
 
         <h3>Roles</h3>
@@ -143,7 +169,7 @@
             </tbody>
           </table>
         </div>
-        <p class="space-4-above">The switch in this page's header is <code>&lt;art-scheme&gt;</code>. Try it.</p>
+        <p class="space-4-above">The switch in this page's header is an <code>&lt;artui-scheme&gt;</code>. Try it.</p>
         <p>A colour that changes after dark is one value, <code>light-dark(light, dark)</code>, and the page's <code>color-scheme</code> picks which of the two it is. That needs Chrome 123, Firefox 120 or Safari 17.5. An older browser gets the light colours, which come first in the theme file, and stays light whatever <code>&lt;html&gt;</code> asks.</p>
         <p>In CSS, <code>var(--ink)</code> works wherever a colour does. A script that reads the token gets the whole <code>light-dark(…)</code>, which a canvas won't paint with. Ask for the colour the element really has: <code>colourOf(canvas, '--ink')</code>, from <code>components/brush.js</code>.</p>
 
@@ -260,7 +286,7 @@
           <div class="tstyle">
             <div class="tname"><code>.text-signature</code></div>
             <div class="tsample"><span class="text-signature">Art Van der Vennet</span></div>
-            <div class="tspec">Kristi, regular, 28.8–35.2px, line height 1<br>The signature in the footer, like the name in the corner of a painting. Once per page, through <code>&lt;art-signature&gt;</code>.</div>
+            <div class="tspec">Kristi, regular, 28.8–35.2px, line height 1<br>The signature in the footer, like the name in the corner of a painting. Once per page, with the <code>.signature</code> class.</div>
           </div>
         </div>
         </div>
@@ -335,37 +361,46 @@
         </div>
 
         <h3>Drips run</h3>
-        <p>The hero's wet edge is there at once. With <code>stagger</code> each drip waits a few seconds, then runs down on its own, once. With <code>run</code> they all run together when the drip scrolls into view.</p>
+        <p>A <code>.drip</code> is not there at first. Each drip waits a few seconds after the page loads, then runs down on its own, once: a long one for longer. This one starts when it scrolls into view, which this page's script does.</p>
         <div class="demo stack">
-          <div class="band">
+          <div class="paint-block">
             <div class="fill">Paint running down</div>
-            <art-drip id="drip-demo" pigment="accent" seed="run" count="7" height="4rem" run></art-drip>
+            <span class="drip" id="drip-demo" data-pigment="accent"></span>
           </div>
-          <p><art-button variant="secondary" size="s" nodrip><button type="button" id="drip-replay">Run it again</button></art-button></p>
+          <p><artui-button><button type="button" id="drip-replay" data-variant="secondary" data-size="s" data-nodrip>Run it again</button></artui-button></p>
         </div>
 
         <h3>The rail fills in</h3>
-        <p>As you scroll, paint runs down the navigation's lane to the section you're in. Dabs you pass fill in, and the current one swells and gets a ring. Select a section here to see it:</p>
+        <p>The rail is this page's own section navigation: there is one at the top of <a href="#components">Decoration and scripts</a>. As you scroll, paint runs down its lane to the section you're in. Dabs you pass fill in, and the current one swells and gets a ring. Select a section here to see it:</p>
         <div class="demo">
-          <art-railnav id="rail-demo" label="Rail animation demo">
-            <a href="#rail-demo-a">Sketch</a>
-            <a href="#rail-demo-b">Underpainting</a>
-            <a href="#rail-demo-c">Glazing</a>
-            <a href="#rail-demo-d">Varnish</a>
-          </art-railnav>
+          <nav class="railnav" id="rail-demo" aria-label="Rail animation demo">
+            <ol>
+              <li><a href="#rail-demo">Sketch</a></li>
+              <li><a href="#rail-demo">Underpainting</a></li>
+              <li><a href="#rail-demo">Glazing</a></li>
+              <li><a href="#rail-demo">Varnish</a></li>
+            </ol>
+          </nav>
         </div>
 
         <h3>Buttons fill with paint</h3>
         <p>Buttons never move. Hover one, or reach it with the keyboard, and paint spreads from its centre until it's filled: an outline button fills with the brand colour, a filled one deepens. A click doesn't leave it filled. Pressing leaves a dab of paint where you pressed, and the action itself happens at once.</p>
         <div class="demo">
-          <art-button><button type="button">Press me</button></art-button>
-          <art-button variant="secondary"><button type="button">Or me</button></art-button>
+          <artui-button><button type="button">Press me</button></artui-button>
+          <artui-button><button type="button" data-variant="secondary">Or me</button></artui-button>
         </div>
 
         <h3>Paint washes over</h3>
         <p>When the theme changes, every section washes into its new colour instead of jumping. Try it here:</p>
         <div class="demo">
-          <art-theme label="Theme, again"></art-theme>
+          <artui-option-group class="theme-picker" variant="cards" orientation="horizontal">
+          <fieldset>
+            <legend>Theme, again</legend>
+            <label><input type="radio" name="theme-again" value="studio"> Studio</label>
+            <label><input type="radio" name="theme-again" value="harbour"> Harbour</label>
+            <label><input type="radio" name="theme-again" value="plum"> Plum</label>
+          </fieldset>
+        </artui-option-group>
         </div>
 
         <h3>Every animation</h3>
@@ -376,7 +411,7 @@
               <tr><td>Hero drips</td><td>Page load, once</td><td>Each drip waits 1.5 to 5.5 seconds, then runs down on its own; longer drips run longer</td><td><code>--dur-drip</code> × 0.6 to 1.6, <code>--ease-drip</code></td><td>Drips shown in full at once</td></tr>
               <tr><td>Header takes the drips</td><td>Scrolling past the hero</td><td>Nothing: the header carries the hero's drips as they are, and leaves them on the hero when you scroll back</td><td>None</td><td>The same</td></tr>
               <tr><td>Header drips</td><td>Any later section repaints the header</td><td>The drips never hang into the next section: as it comes up they get shorter with the scroll, all together, and are gone when it reaches the header. Then the header is repainted and each new drip waits 1.5 to 5.5 seconds and runs down on its own</td><td><code>--dur-drip</code> × 0.6 to 1.6, <code>--ease-drip</code></td><td>Drips shown in full at once</td></tr>
-              <tr><td>Header menu</td><td>The Menu button, on small screens</td><td>The three lines turn into a cross; the list of links opens by growing to its own height, and closes the same way</td><td><code>--dur-wash</code>, <code>--ease-brush</code></td><td>Opens and closes at once</td></tr>
+              <tr><td>Header menu</td><td>The Menu button, on small screens</td><td>The three lines turn into a cross; the list of links is painted down from the bar, a wipe from its top edge that moves nothing, and closes the same way</td><td><code>--dur-wash</code>, <code>--ease-brush</code></td><td>Opens and closes at once</td></tr>
               <tr><td>Header repaint</td><td>A section boundary passes behind the header</td><td>The new paint comes up through the header as a soft blend, mixed in OKLCH so it never goes grey: from the bottom edge upwards on the way down the page, from the top edge downwards on the way back up. It takes two header heights of scrolling</td><td>Follows the scroll</td><td>The same: it only moves when you scroll</td></tr>
               <tr><td>Hero stroke</td><td>Page load, once</td><td>The stroke under the wordmark is painted left to right; the wordmark is there from the start</td><td><code>--dur-stroke</code>, <code>--ease-brush</code></td><td>Stroke shown in full</td></tr>
               <tr><td>Git graph</td><td>Scrolling</td><td>The graph paints down beside the list; the list itself never moves</td><td>Follows the scroll</td><td>Graph shown in full</td></tr>
@@ -384,11 +419,11 @@
               <tr><td>Button press</td><td>Pointer down, Enter or Space</td><td>A dab spreads from the press point and fades</td><td><code>--dur-wash</code> × 1.5, <code>--ease-settle</code></td><td>No dab</td></tr>
               <tr><td>Button hover</td><td>Hover or keyboard focus</td><td>Paint spreads from the centre until the button is filled; the button itself never moves. On a secondary button each letter takes its new colour where the paint reaches it. On a primary button two drips run</td><td><code>--dur-wash</code> × 1.25, <code>--ease-brush</code>; drips <code>--dur-drip</code>, <code>--ease-drip</code></td><td>Filled at once, no drips</td></tr>
               <tr><td>Theme change</td><td>A theme is picked</td><td>Backgrounds and text wash to the new colours</td><td><code>--dur-wash</code>, <code>--ease-brush</code></td><td>Changes at once</td></tr>
-              <tr><td>Canvas hover</td><td>Hover</td><td>A linked canvas grows 1% in place and its shadow lifts: it answers at once and settles gently. The canvases around it don't move, and it stays in front of them until it has settled back</td><td><code>--dur-wash</code>, <code>--ease-settle</code></td><td>Changes at once</td></tr>
-              <tr><td>Chip hover</td><td>Hover</td><td>Swatches and theme palettes get a darker outline</td><td><code>--dur-dab</code>, <code>--ease-brush</code></td><td>Changes at once</td></tr>
+              <tr><td>Card hover</td><td>Hover</td><td>A linked card grows 1% in place and its shadow lifts: it answers at once and settles gently. The cards around it don't move, and it stays in front of them until it has settled back</td><td><code>--dur-wash</code>, <code>--ease-settle</code></td><td>Changes at once</td></tr>
+              <tr><td>Chip hover</td><td>Hover</td><td>Swatches get a darker outline</td><td><code>--dur-dab</code>, <code>--ease-brush</code></td><td>Changes at once</td></tr>
               <tr><td>Link hover</td><td>Hover</td><td>The underline thickens</td><td><code>--dur-dab</code>, <code>--ease-brush</code></td><td>Changes at once</td></tr>
-              <tr><td>Signature</td><td>The footer scrolls into view, once</td><td>The name is painted left to right, then the flourish</td><td><code>--dur-stroke</code>, <code>--ease-brush</code></td><td>Shown in full</td></tr>
-              <tr><td>Copied</td><td>A swatch is selected</td><td>"Copied" fades in, and out after 1.6 seconds</td><td><code>--dur-dab</code></td><td>Appears at once</td></tr>
+              <tr><td>Signature</td><td><code>data-animate</code> is set: on this page, when the footer scrolls into view</td><td>The name is painted left to right</td><td><code>--dur-stroke</code>, <code>--ease-brush</code></td><td>Shown in full</td></tr>
+              <tr><td>Copied</td><td>A swatch is selected</td><td>A toast says what was copied, and leaves by itself</td><td>artui's toast</td><td>Appears at once</td></tr>
             </tbody>
           </table>
         </div>
@@ -400,7 +435,7 @@
           <div class="track"><code>--ease-drip</code><div class="lane"><span style="--e:var(--ease-drip)"></span></div></div>
           <div class="track"><code>--ease-settle</code><div class="lane"><span style="--e:var(--ease-settle)"></span></div></div>
         </div>
-        <p class="space-4-above"><art-button variant="secondary" size="s" nodrip><button type="button" id="motion-play">Play the curves</button></art-button></p>
+        <p class="space-4-above"><artui-button><button type="button" id="motion-play" data-variant="secondary" data-size="s" data-nodrip>Play the curves</button></artui-button></p>
         <table class="space-6-above">
           <thead><tr><th scope="col">Token</th><th scope="col">Value</th><th scope="col">Use it for</th></tr></thead>
           <tbody>
@@ -420,258 +455,166 @@
         </div>
       </section>
 
-      <!-- ───────────────── Components ───────────────── -->
+      <!-- ───────────────── Decoration and scripts ───────────────── -->
       <section id="components" aria-labelledby="components-h" class="band section" data-paint="6">
         <div class="inner">
         <div class="section-head">
-        <h2 id="components-h" class="section-title">Components</h2>
-        <p class="intro">Thirteen custom elements with no framework and no build step. They read the tokens, enhance native HTML where they can, and keep all decoration hidden from assistive technology.</p>
+        <h2 id="components-h" class="section-title">Decoration and scripts</h2>
+        <p class="intro">Gesso has no custom elements. The controls are artui's, in Gesso's skin. What Gesso adds is paint: five classes that decorate, and two functions for what a stylesheet can't work out.</p>
         </div>
         <div class="section-body">
 
-        <h3 id="c-stroke">art-stroke</h3>
-        <p>A hand-painted brushstroke under, behind or through inline text. Use it once per view, on the words that matter most.</p>
+        <nav class="railnav" id="rail-components" aria-label="In this section">
+          <ol>
+            <li><a href="#c-stroke">Stroke</a></li>
+            <li><a href="#c-tape">Tape</a></li>
+            <li><a href="#c-decor">Drip and splatter</a></li>
+            <li><a href="#c-signature">Signature</a></li>
+            <li><a href="#c-header">paintHeader</a></li>
+            <li><a href="#c-gitflow">paintGitflow</a></li>
+          </ol>
+        </nav>
+
+        <h3 id="c-decoration">Decoration</h3>
+        <p>The classes are in <code>decor.css</code>. Each is a flat coat of paint under a mask that the brush engine drew when Gesso was built, so a page needs no script for them. None of it means anything: a screen reader is told nothing, and under forced colours the paint is left out.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">On any of them</th><th scope="col">What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>data-pigment</code></td><td>The paint, by name. A pigment: <code>brand</code>, <code>partner</code>, <code>complement</code>. Or a role: <code>accent</code>, <code>stroke</code>, <code>highlight</code>, <code>ink</code>, <code>surface</code>, <code>tape</code>, <code>success</code>, <code>warning</code>, <code>danger</code>, <code>info</code>.</td></tr>
+              <tr><td><code>style="--paint: …"</code></td><td>Any other colour.</td></tr>
+              <tr><td><code>data-seed</code></td><td><code>2</code>, <code>3</code> or <code>4</code>: another drawing of the same thing. Strokes and splatters have four each.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4 id="c-stroke">Stroke</h4>
+        <p>A brushstroke under, behind or through inline text. Use it once per view, on the words that matter most.</p>
         <div class="demo stack" data-code>
-          <p class="big">Clean code and a <art-stroke>nice gitflow</art-stroke></p>
-          <p class="big">Good UX is <art-stroke variant="highlight">accessible first</art-stroke></p>
-          <p class="big">Ship it on <art-stroke variant="strike" pigment="complement">Friday</art-stroke> Monday</p>
+          <p class="big">Clean code and a <span class="stroke">nice gitflow</span></p>
+          <p class="big">Good UX is <span class="stroke" data-variant="highlight">accessible first</span></p>
+          <p class="big">Ship it on <span class="stroke" data-variant="strike" data-pigment="complement" data-seed="2">Friday</span> Monday</p>
         </div>
-        <details class="api"><summary>Attributes</summary>
+        <details class="api"><summary>Attributes and properties</summary>
           <table><tbody>
-            <tr><td><code>variant</code></td><td><code>underline</code> (default), <code>highlight</code> or <code>strike</code></td></tr>
-            <tr><td><code>pigment</code></td><td>Any pigment or role. Defaults to <code>stroke</code>, or <code>highlight</code> for highlights.</td></tr>
-            <tr><td><code>seed</code></td><td>Any word or number. Defaults to the text, so the same words always get the same stroke.</td></tr>
-            <tr><td><code>animate</code></td><td>Paints the stroke in once, when it scrolls into view.</td></tr>
+            <tr><td><code>data-variant</code></td><td><code>highlight</code> or <code>strike</code>. Without it the stroke is an underline.</td></tr>
+            <tr><td><code>data-pigment</code></td><td>Defaults to <code>stroke</code>, or <code>highlight</code> for a highlight.</td></tr>
+            <tr><td><code>data-animate</code></td><td>Paints the stroke in from the left, once, when the page loads.</td></tr>
+            <tr><td><code>--stroke-offset</code>, <code>--stroke-size</code></td><td>Where the underline sits and how thick it is, in em. The hero sets both for its large title.</td></tr>
           </tbody></table>
         </details>
-        <p class="a11y">The stroke is aria-hidden. A strike-through is decoration too: if the crossed-out word carries meaning, also wrap it in <code>&lt;del&gt;</code>.</p>
+        <p>A stroke is one drawing over all its words and doesn't follow a line break. Keep it to a few words, or give it <code>display: inline-block</code> so they stay together, as here.</p>
+        <p class="a11y">The text stays plain text. A strike-through is decoration too: if the crossed-out word carries meaning, also wrap it in <code>&lt;del&gt;</code>.</p>
 
-        <h3 id="c-button">art-button</h3>
-        <p>Wraps a real <code>&lt;button&gt;</code> or <code>&lt;a&gt;</code> and styles it as a dab of paint. It never moves: on hover or keyboard focus, paint spreads from the centre until the button is filled.</p>
-        <div class="demo" data-code>
-          <art-button><button type="button">Send message</button></art-button>
-          <art-button variant="secondary"><a href="#gitflow">See my history</a></art-button>
-          <art-button variant="quiet"><a href="#install">Read the install guide</a></art-button>
-          <art-button size="s"><button type="button" disabled>Sending</button></art-button>
-        </div>
-        <details class="api"><summary>Attributes</summary>
-          <table><tbody>
-            <tr><td><code>variant</code></td><td><code>primary</code> (default), <code>secondary</code> or <code>quiet</code>. One primary per view.</td></tr>
-            <tr><td><code>size</code></td><td><code>s</code>, <code>m</code> (default) or <code>l</code>. Every size is at least 44px tall, except <code>s</code> at 36px for dense toolbars.</td></tr>
-            <tr><td><code>nodrip</code></td><td>Turns off the drip on hover.</td></tr>
-          </tbody></table>
-        </details>
-        <p class="a11y">Focus, form submission and keyboard behaviour come from the native element. Use a link when it goes somewhere and a button when it does something.</p>
-
-        <h3 id="c-swatch">art-swatch</h3>
-        <p>A paint chip that documents a colour token: its hex value, its contrast with the page and with ink, and a copy action.</p>
-        <div class="demo" data-code>
-          <art-swatch token="--pigment-complement" name="Complement" code="the third pigment"></art-swatch>
-        </div>
-        <details class="api"><summary>Attributes</summary>
-          <table><tbody>
-            <tr><td><code>token</code></td><td>The custom property to show. Required.</td></tr>
-            <tr><td><code>name</code>, <code>code</code></td><td>Display name and a pigment code or note.</td></tr>
-            <tr><td><code>size</code></td><td><code>s</code> for a compact chip.</td></tr>
-          </tbody></table>
-        </details>
-
-        <h3 id="c-canvas">art-canvas</h3>
-        <p>A stretched canvas for a project, post or talk. Give it an image in <code>slot="media"</code>, or let it paint a study of its own. The link in its heading becomes the target for the whole canvas; other links inside stay ordinary links.</p>
-        <div class="demo" data-code>
-          <div class="card-grid">
-            <art-canvas pigment="brand" seed="pod">
-              <h3><a href="#c-canvas">Solid notes</a></h3>
-              <p>A notes app that keeps everything in your own Solid pod.</p>
-              <art-tape>Solid</art-tape>
-            </art-canvas>
-            <art-canvas pigment="complement" seed="fedi" wet>
-              <h3><a href="#c-canvas">Fediverse inbox</a></h3>
-              <p>Following ActivityPub accounts from a personal site.</p>
-              <art-tape>ActivityPub</art-tape>
-            </art-canvas>
-            <art-canvas pigment="partner" seed="easel">
-              <h3><a href="#c-canvas">vandervennet.art</a></h3>
-              <p>This portfolio, painted on an easel.</p>
-              <art-tape>Web components</art-tape>
-            </art-canvas>
-          </div>
-        </div>
-        <details class="api"><summary>Attributes</summary>
-          <table><tbody>
-            <tr><td><code>pigment</code></td><td>Main colour of the painted study.</td></tr>
-            <tr><td><code>seed</code></td><td>Changes the composition of the study.</td></tr>
-            <tr><td><code>wet</code></td><td>Marks work in progress with a "Still wet" tape label.</td></tr>
-            <tr><td><code>bare</code></td><td>No painted study when there is no image: a text-only canvas. Show the work, or show nothing.</td></tr>
-          </tbody></table>
-        </details>
-        <p class="a11y">The whole canvas is clickable, but only the heading link is in the tab order and read out. Keep one link per canvas.</p>
-
-        <h3 id="c-tape">art-tape</h3>
-        <p>A strip of tape in the complement colour, for tags and labels, with dark ink.</p>
+        <h4 id="c-tape">Tape</h4>
+        <p>A strip of masking tape for tags and labels, with dark ink. Its ends are torn and it sits a little crooked, each of four in a row in its own way.</p>
         <div class="demo" data-code>
           <div class="tapes">
-            <art-tape>Accessibility</art-tape>
-            <art-tape>Solid pods</art-tape>
-            <art-tape>ActivityPub</art-tape>
-            <art-tape pigment="brand">Live</art-tape>
-            <art-tape pigment="partner">In review</art-tape>
-            <art-tape flat>Flat for dense lists</art-tape>
+            <span class="tape">Accessibility</span>
+            <span class="tape">Solid pods</span>
+            <span class="tape">ActivityPub</span>
+            <span class="tape" data-pigment="brand">Live</span>
+            <span class="tape" data-pigment="partner">In review</span>
+            <span class="tape" data-flat>Flat for dense lists</span>
           </div>
         </div>
         <details class="api"><summary>Attributes</summary>
           <table><tbody>
-            <tr><td><code>pigment</code></td><td>Adds a dab of colour before the text. The text must still say what the colour means.</td></tr>
-            <tr><td><code>seed</code></td><td>Changes the tear and tilt. Defaults to the text.</td></tr>
-            <tr><td><code>flat</code></td><td>No tilt.</td></tr>
+            <tr><td><code>data-pigment</code></td><td>Adds a dab of that paint before the text. The text must still say what the colour means.</td></tr>
+            <tr><td><code>data-flat</code></td><td>No tilt.</td></tr>
           </tbody></table>
         </details>
 
-        <h3 id="c-header">art-header</h3>
-        <p>The sticky page header, and the standard navigation: a wordmark, a link per section, and the hero's drips on its bottom edge. It takes the hero's drips along when the hero scrolls away and leaves them on the hero when you scroll back. Each later section repaints it with a soft blend that follows the scroll, bottom edge first on the way down and top edge first on the way up, and it drips again. It wears the paint of the section above the one you are reading, so the previous section seems to drip onto this one. The link to the section you are in is bold, with a brushstroke under it. On a home page the hero's title can be the wordmark: at the top the header has none, and as you scroll the title moves up and shrinks into its place. It is the header of this page; scroll back to the top to see the title fly.</p>
-<pre><code>&lt;art-header label="Sections" data-paint="deep"&gt;
-  &lt;a slot="wordmark" href="#top"&gt;Art Van der Vennet&lt;/a&gt;
-  &lt;a href="#about"&gt;About&lt;/a&gt;
-  &lt;a href="#work"&gt;Work&lt;/a&gt;
-&lt;/art-header&gt;</code></pre>
-        <details class="api"><summary>Attributes</summary>
-          <table><tbody>
-            <tr><td><code>label</code></td><td>Accessible name of the navigation landmark.</td></tr>
-            <tr><td><code>nodrip</code></td><td>Never carry the drips.</td></tr>
-            <tr><td>Hero drip</td><td>End the first band in an <code>&lt;art-drip stagger flush&gt;</code>. The header copies its seed, count and height, and joins in at the same point of its run.</td></tr>
-            <tr><td><code>slot="wordmark"</code></td><td>One link with the site name.</td></tr>
-            <tr><td>Logo</td><td>An <code>&lt;img&gt;</code> or an inline <code>&lt;svg&gt;</code> inside the wordmark's link, before the name: <code>&lt;a slot="wordmark" href="/"&gt;&lt;img src="/logo.svg" alt="" width="28" height="28"&gt;OdyFeed&lt;/a&gt;</code>. The name names the link, so the picture gets an empty <code>alt</code>. <code>layout.css</code> sizes it to the name. It is repainted with the name, and a title that flies up from the hero lands on the name, beside the logo.</td></tr>
-            <tr><td><code>data-wordmark</code></td><td>On the hero's title, when that title is the site name (a home page). The header starts without a wordmark; scrolling moves the title up and shrinks it into the wordmark's place, where the wordmark takes over. Leave it off on pages whose hero holds a page title. With reduced motion the title scrolls away as usual and the wordmark appears once it has gone. A name that takes more than one line is marked line by line, not on the <code>&lt;h1&gt;</code>: <code>&lt;span data-wordmark&gt;Art Van&lt;/span&gt; &lt;span data-wordmark&gt;der Vennet&lt;/span&gt;</code>. Each line flies to its own words in the wordmark, so the lines come together into one on the way up. Keep the same words in the same order as the wordmark.</td></tr>
-            <tr><td>Small screens</td><td>Under 48rem the links fold away under a Menu button. Its three lines turn into a cross and the list opens by growing, over the page: it takes no room in the layout, so picking a link lands you exactly on that section. A link, the button or Escape closes it.</td></tr>
-            <tr><td>Links</td><td>Plain <code>&lt;a href="#section-id"&gt;</code> children, one per section, in page order.</td></tr>
-            <tr><td>Bands</td><td>Every top-level element with <code>data-paint</code> is a band. Put the header first in <code>&lt;body&gt;</code>, before the hero.</td></tr>
-            <tr><td><code>slot="actions"</code></td><td>Buttons and switches at the right: a scheme switch, a log-in button, a user menu. Places to go are links; things to do are actions.</td></tr>
-            <tr><td>Pages</td><td>In an app the links can be routes. Mark the one you are on with <code>aria-current="page"</code>; the header puts its brushstroke under it.</td></tr>
-          </tbody></table>
-        </details>
-        <p class="a11y">A real <code>&lt;nav&gt;</code> landmark with your label. The current link gets <code>aria-current="location"</code> and is marked by weight and a brushstroke, not colour alone. The menu button is a real <code>&lt;button&gt;</code> with the visible label "Menu" and <code>aria-expanded</code>; while the menu is closed its links can't be reached by keyboard or screen reader. The drips are hidden from assistive technology.</p>
-
-        <h3 id="c-password">art-password</h3>
-        <p>A password field with an eye at its end. Press the eye and you see what you typed; press it again, or send the form, and it is hidden again.</p>
-        <div class="demo" data-code>
-          <label for="demo-password">Password</label>
-          <art-password><input id="demo-password" type="password" autocomplete="new-password" value="correct horse"></art-password>
-        </div>
-        <details class="api"><summary>Attributes</summary>
-          <table><tbody>
-            <tr><td><code>label</code></td><td>The eye's name for screen readers and its tooltip. Default "Show password".</td></tr>
-          </tbody></table>
-        </details>
-        <p class="a11y">The input stays a real input with its own label, autofill and validation. The eye is a real button inside the field, 44px square, with a fixed name and <code>aria-pressed</code>. Pressed with a mouse, it leaves the cursor in the field. It turns back into a password field when the form is sent, so a password manager offers to save it.</p>
-
-        <h3 id="c-share">art-share</h3>
-        <p>A button that shares a link. On a phone, and in every browser that has a share sheet, it opens the sheet with your words and the link, to send on with any app there. In a browser without one it copies the link and says so in the button itself.</p>
-        <div class="demo" data-code>
-          <art-share url="#c-share" text="Have a look at Gesso's share button.">
-            <art-button variant="secondary"><button type="button">
-              <span class="wordings">
-                <span data-when="share">Share</span>
-                <span data-when="copy">Copy link</span>
-                <span data-when="copied">Copied</span>
-              </span>
-            </button></art-button>
-          </art-share>
-          <art-share url="#c-share" nosheet>
-            <art-button variant="quiet"><button type="button">
-              <span class="wordings">
-                <span data-when="copy">Copy link</span>
-                <span data-when="copied">Copied</span>
-              </span>
-            </button></art-button>
-          </art-share>
-        </div>
-        <details class="api"><summary>Attributes, methods and events</summary>
-          <table><tbody>
-            <tr><td><code>url</code></td><td>The address to share. One that starts with <code>/</code> or <code>#</code> is on this site. Default: the page itself.</td></tr>
-            <tr><td><code>text</code></td><td>The words that go with the link. Leave it out to share the bare link. The link is put in the words, on a line of its own under them: handed over apart, WhatsApp, Messages and Mail on a Mac or an iPhone send the address and drop the words.</td></tr>
-            <tr><td><code>heading</code></td><td>A subject, for the apps that have one, such as mail.</td></tr>
-            <tr><td><code>nosheet</code></td><td>Always copy, also where there is a share sheet. Leave the "share" wording out.</td></tr>
-            <tr><td><code>copied-label</code></td><td>What a screen reader hears after copying. Default "Link copied".</td></tr>
-            <tr><td><code>manual-label</code></td><td>The label of the field that appears when there is no clipboard. Default "Copy this link".</td></tr>
-            <tr><td><code>data-state</code></td><td>Set by the element: <code>share</code> where the button opens a sheet, <code>copy</code> where it copies, <code>copied</code> for three seconds after copying.</td></tr>
-            <tr><td>Wordings</td><td>One <code>&lt;span class="wordings"&gt;</code> in the button, with a <code>&lt;span data-when&gt;</code> for <code>share</code>, <code>copy</code> and <code>copied</code>. They lie on top of each other and the one for the moment shows, so the button keeps the width of the longest. Before the element has loaded the first one shows. A button with plain words works too; it never changes them.</td></tr>
-            <tr><td><code>share()</code></td><td>Opens the sheet from script, for a link you have just made. Resolves <code>false</code> when there is no sheet or the browser won't open one, which it only does shortly after a press; the button is still there then.</td></tr>
-            <tr><td><code>copy()</code></td><td>Copies the link. Resolves <code>false</code> when it could only show it, to copy by hand.</td></tr>
-            <tr><td><code>gesso:share</code></td><td>Fires after the link went out. <code>detail.via</code> is <code>sheet</code>, <code>clipboard</code> or <code>manual</code>.</td></tr>
-          </tbody></table>
-        </details>
-        <p class="a11y">The button stays a real button, with the name of the wording that shows. "Link copied" is also said in a status line nobody sees, because a screen reader doesn't read a button's new words while the focus is on it. Without a clipboard (a page on plain http) a labelled field appears under the button with the address in it, selected.</p>
-
-        <h3 id="c-scheme">art-scheme</h3>
-        <p>One button that moves the page between light, dark and the visitor's system. It says the current choice in words, so it never relies on an icon alone.</p>
-        <div class="demo" data-code>
-          <art-scheme></art-scheme>
-        </div>
-        <details class="api"><summary>Attributes</summary>
-          <table><tbody>
-            <tr><td><code>remember</code></td><td>Keep the choice on this device.</td></tr>
-            <tr><td><code>label</code></td><td>What it switches, for the accessible name. Default "Colour scheme".</td></tr>
-          </tbody></table>
-        </details>
-        <p class="a11y">A real button. Its name is read as "Colour scheme: dark. Switch to system." To avoid a flash of the wrong scheme, set <code>data-scheme</code> from <code>localStorage</code> in the <code>&lt;head&gt;</code>, as this page does.</p>
-
-        <h3 id="c-railnav">art-railnav</h3>
-        <p>Section navigation drawn as a git branch, like the timeline it was inspired by. A painted lane runs beside the links with a dab per section: sections you've passed are filled, the one you're in is bigger with a ring, the ones ahead are hollow. Use it inside a page, for a long article or a set of steps; the page's own navigation is <code>&lt;art-header&gt;</code>.</p>
-        <div class="demo" data-code>
-          <art-railnav label="Example sections">
-            <a href="#c-stroke">Strokes</a>
-            <a href="#c-button">Buttons</a>
-            <a href="#c-canvas">Canvases</a>
-            <a href="#c-tape">Tape</a>
-          </art-railnav>
-        </div>
-        <details class="api"><summary>Attributes</summary>
-          <table><tbody>
-            <tr><td><code>label</code></td><td>Accessible name of the navigation landmark.</td></tr>
-            <tr><td>Links</td><td>Plain <code>&lt;a href="#section-id"&gt;</code> children, one per section, in page order.</td></tr>
-          </tbody></table>
-        </details>
-        <p class="a11y">Renders a <code>&lt;nav&gt;</code> landmark and sets <code>aria-current="location"</code> on the link for the section in view. The current link is also bold, so it doesn't rely on the dab alone.</p>
-
-        <h3 id="c-decor">art-drip and art-splatter</h3>
-        <p>Decoration, used sparingly. On a page only the hero and the header drip; here a drip ends a block of colour inside a section. A splatter belongs on an empty state or a 404, one per view.</p>
+        <h4 id="c-decor">Drip and splatter</h4>
+        <p>Used sparingly. On a page only the hero and the header drip; here a drip ends a block of colour inside a section. Each drip waits a few seconds after the page loads, then runs down once. A splatter belongs on an empty state or a 404, one per view.</p>
         <div class="demo stack" data-code>
-          <div class="band">
+          <div class="paint-block">
             <div class="fill">The end of a coloured band</div>
-            <art-drip pigment="accent" seed="band" count="6" height="3rem"></art-drip>
+            <span class="drip" data-pigment="accent" style="--drip-height: 3rem"></span>
           </div>
           <div class="empty">
-            <art-splatter pigment="complement" seed="empty" size="11rem"></art-splatter>
+            <span class="splatter" data-pigment="complement" data-seed="3" style="--splatter-size: 11rem"></span>
             <h4>No posts yet</h4>
-            <p class="muted">The first one goes here when it's dry.</p>
-            <art-button><button type="button">Write the first post</button></art-button>
+            <p>The first one goes here when it's dry.</p>
+            <artui-button><button type="button">Write the first post</button></artui-button>
           </div>
         </div>
-        <details class="api"><summary>Attributes</summary>
+        <details class="api"><summary>Classes and properties</summary>
           <table><tbody>
-            <tr><td><code>pigment</code>, <code>seed</code></td><td>Colour and shape. Both components default to <code>accent</code>.</td></tr>
-            <tr><td><code>count</code>, <code>height</code>, <code>run</code></td><td>Drip only: number of drips on a 1200px edge (a narrower edge gets fewer drips at their normal width, never the same drips squeezed), height of the edge, and running once, together, when scrolled into view.</td></tr>
-            <tr><td><code>stagger</code></td><td>Drip only: the drips are not there at first. Each waits a few seconds, then runs down on its own time. Use it on the hero.</td></tr>
-            <tr><td><code>flush</code></td><td>Drip only: the drips hang directly off the edge above, with no band of paint under it. Use it on the hero, so its drips line up with the header's.</td></tr>
-            <tr><td><code>size</code></td><td>Splatter only: width and height.</td></tr>
+            <tr><td><code>.drip</code></td><td>An empty element right under what drips. It hangs from its own top edge. The drips of 820px of edge repeat along a longer one, so a wide edge gets more drips, never wider ones.</td></tr>
+            <tr><td><code>--drip-height</code></td><td>How far the longest drip hangs. Default <code>4rem</code>.</td></tr>
+            <tr><td><code>.band-drip</code></td><td>With <code>.drip</code>, from <code>layout.css</code>: puts it on the bottom edge of a band. The hero has one, in <code>data-pigment="surface"</code>, the hero's own paint.</td></tr>
+            <tr><td><code>.splatter</code></td><td>An empty inline element.</td></tr>
+            <tr><td><code>--splatter-size</code></td><td>How wide the splatter is. Default <code>10rem</code>.</td></tr>
           </tbody></table>
         </details>
 
-  
-        <h3 id="c-signature">art-signature</h3>
-        <p>Your tag, like the signature in the corner of a painting. It goes in the footer of every page, once, bottom right, and signs itself as the footer comes into view.</p>
-        <p>The name and the year are drawn from the outlines of the handwriting, not set in a font, so the signature is the same on every site and in every browser, also where the fonts are late or blocked. Another name than Art Van der Vennet is set in Kristi and does need the font.</p>
+        <h4 id="c-signature">Signature</h4>
+        <p>Your tag, like the signature in the corner of a painting. It goes in the footer of every page, once, bottom right.</p>
+        <p>The name is drawn from the outlines of the handwriting, not set in a font, so it is the same on every site and in every browser. Only the year is set in Kristi.</p>
         <div class="demo end" data-code>
-          <art-signature year="2026">Art Van der Vennet</art-signature>
+          <p class="signature" data-year="26"><span>Signed: Art Van der Vennet, 2026</span></p>
         </div>
         <details class="api"><summary>Attributes</summary>
           <table><tbody>
-            <tr><td><code>year</code></td><td>Painted after the name as painters do, like <code>’26</code>. Leave it out for none.</td></tr>
-            <tr><td><code>pigment</code></td><td>Paint colour. Defaults to <code>stroke</code>, which reads on every paint.</td></tr>
-            <tr><td><code>animate</code></td><td>Signs once when it scrolls into view. The name is readable text from the start.</td></tr>
+            <tr><td>The <code>&lt;span&gt;</code></td><td>What the signature says. It is read out and not shown.</td></tr>
+            <tr><td><code>data-year</code></td><td>Painted after the name as painters do: <code>data-year="26"</code> for <code>’26</code>. Leave it out for none.</td></tr>
+            <tr><td><code>data-pigment</code></td><td>Defaults to <code>stroke</code>, which reads on every paint.</td></tr>
+            <tr><td><code>data-animate</code></td><td>Signs from the left, once, when the attribute is there. A footer is rarely in view when the page loads, so this page sets it when the footer scrolls in.</td></tr>
           </tbody></table>
         </details>
-        <p class="a11y">Screen readers hear "Signed: Art Van der Vennet, 2026". The painted version is hidden from them.</p>
+        <p class="a11y">Screen readers hear the words in the <code>&lt;span&gt;</code>. The painted name is a mask on a pseudo-element, which they skip.</p>
+
+        <h3 id="c-scripts">Scripts</h3>
+        <p>Two functions, each in a file of its own in <code>components/</code>. Each takes an element of the page, paints it, and returns a function that stops it. Neither defines an element.</p>
+
+        <h4 id="c-header">paintHeader</h4>
+        <p>The sticky page header is page markup: a wordmark, an <code>&lt;artui-nav&gt;</code> and a row of actions. <code>artui.css</code> lays it out, and artui folds the links under a Menu button on a small screen and marks the link to the section you are in. <code>paintHeader()</code> does the rest as the page scrolls.</p>
+        <ul>
+          <li>The header wears the paint of the section above the one you are reading, so the previous section seems to drip onto this one. At a section boundary the new paint comes up through it as a soft blend that follows the scroll.</li>
+          <li>It takes the hero's drips along when the hero scrolls away, and leaves them on the hero when you scroll back. Each later section repaints it and it drips again.</li>
+          <li>On a home page the hero's title can be the wordmark: as you scroll, the title moves up and shrinks into the wordmark's place.</li>
+        </ul>
+        <p>It is the header of this page. Scroll back to the top to see the title fly.</p>
+<pre><code>&lt;header class="header" data-paint="deep"&gt;
+  &lt;a class="wordmark" href="#top"&gt;Art Van der Vennet&lt;/a&gt;
+  &lt;artui-nav spy&gt;
+    &lt;nav aria-label="Sections"&gt;
+      &lt;button type="button" commandfor="sections" command="--toggle"&gt;Menu&lt;/button&gt;
+      &lt;ul id="sections"&gt;
+        &lt;li&gt;&lt;a href="#about"&gt;About&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="#work"&gt;Work&lt;/a&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/nav&gt;
+  &lt;/artui-nav&gt;
+  &lt;div class="actions"&gt;
+    &lt;artui-scheme remember&gt;…&lt;/artui-scheme&gt;
+  &lt;/div&gt;
+&lt;/header&gt;</code></pre>
+<pre><code>import { paintHeader } from '@vandervennet/gesso/components/header.js';
+
+const stop = paintHeader(document.querySelector('.header'));
+// when the header leaves the page: stop();</code></pre>
+        <details class="api"><summary>Options and markup</summary>
+          <table><tbody>
+            <tr><td><code>{ nodrip: true }</code></td><td>Never carry the drips.</td></tr>
+            <tr><td>Bands</td><td>Every top-level element with <code>data-paint</code> is a band. Put the header first in <code>&lt;body&gt;</code>, before the hero.</td></tr>
+            <tr><td>Hero drip</td><td>End the first band in <code>&lt;span class="drip band-drip" data-pigment="surface"&gt;</code>. The header carries the same drips, at the same point of their run.</td></tr>
+            <tr><td><code>.wordmark</code></td><td>One link with the site name. A logo is an <code>&lt;img&gt;</code> or an inline <code>&lt;svg&gt;</code> inside the link, before the name, with an empty <code>alt</code>: the name names the link.</td></tr>
+            <tr><td><code>data-wordmark</code></td><td>On the hero's title, when that title is the site name. The header starts without a wordmark; scrolling moves the title into its place. With reduced motion the title scrolls away as usual and the wordmark appears once it has gone. A name that takes more than one line is marked line by line: <code>&lt;span data-wordmark&gt;Art Van&lt;/span&gt; &lt;span data-wordmark&gt;der Vennet&lt;/span&gt;</code>. Keep the same words in the same order as the wordmark.</td></tr>
+            <tr><td>Links</td><td>A list of <code>&lt;a href="#section-id"&gt;</code>, one per section, in page order. In an app they can be routes: mark the one you are on with <code>aria-current="page"</code>.</td></tr>
+            <tr><td><code>.actions</code></td><td>Buttons and switches at the right: a scheme switch, a log-in button, a user menu. They stay in the bar on a small screen.</td></tr>
+            <tr><td><code>&lt;li data-fold&gt;</code></td><td>An action in the list of links. It folds into the menu with them.</td></tr>
+            <tr><td><code>--header-height</code></td><td>The least the bar is tall. Default <code>3.5rem</code>.</td></tr>
+          </tbody></table>
+        </details>
+        <p class="a11y">The navigation is artui's: a real <code>&lt;nav&gt;</code> with your label, a real Menu button with <code>aria-expanded</code>, and links that can't be reached while the menu is closed. The current link is marked by weight and a brushstroke, not colour alone. The function adds no node to the header: what it works out goes to the stylesheet as custom properties and attributes.</p>
+
+        <h4 id="c-gitflow">paintGitflow</h4>
+        <p>Draws a painted git graph beside an ordinary list in an element with the class <code>gitflow</code>, and reveals it as you scroll. The demo, the markup and the options are under <a href="#gitflow">Gitflow</a>.</p>
+<pre><code>import { paintGitflow } from '@vandervennet/gesso/components/gitflow.js';
+
+const stop = paintGitflow(document.querySelector('.gitflow'), { newestFirst: true });</code></pre>
         </div>
         </div>
       </section>
@@ -681,17 +624,22 @@
         <div class="inner">
         <div class="section-head">
         <h2 id="gitflow-h" class="section-title">Gitflow</h2>
-        <p class="intro"><code>&lt;art-gitflow&gt;</code> turns an ordinary list into a painted git graph: branches fork, run beside each other and merge back as you scroll. Write the list newest first, like <code>git log</code>, and add <code>newest-first</code>. On vandervennet.art it tells your career. Here it tells how Gesso was made.</p>
+        <p class="intro"><code>paintGitflow()</code> turns an ordinary list into a painted git graph: branches fork, run beside each other and merge back as you scroll. Write the list newest first, like <code>git log</code>, and say so with <code>newestFirst</code>. On vandervennet.art it tells your career. Here it tells how Gesso was made.</p>
         </div>
         <div class="section-body">
 
         <div class="demo stack" data-code>
-          <art-gitflow seed="gesso" newest-first>
+          <div class="gitflow" id="gitflow-demo">
             <ol>
               <li data-branch="next/portfolio" data-pigment="complement" data-open data-current>
                 <span class="when">Now</span>
                 <h4>Painting vandervennet.art</h4>
                 <p>The portfolio itself, built on Gesso.</p>
+              </li>
+              <li data-branch="main">
+                <span class="when">v2.0</span>
+                <h4>Handed the controls to artui</h4>
+                <p>No custom elements of Gesso's own: a skin, decoration classes and two functions.</p>
               </li>
               <li data-branch="main">
                 <span class="when">v1.0</span>
@@ -734,23 +682,30 @@
                 <p>One tokens file in the W3C format, built to CSS custom properties by a small script.</p>
               </li>
             </ol>
-          </art-gitflow>
+          </div>
         </div>
-        <details class="api"><summary>Attributes</summary>
+<pre><code>import { paintGitflow } from '@vandervennet/gesso/components/gitflow.js';
+
+const stop = paintGitflow(document.querySelector('.gitflow'), { seed: 'gesso', newestFirst: true });
+// when the list leaves the page: stop();</code></pre>
+        <details class="api"><summary>Attributes and options</summary>
           <table><tbody>
             <tr><td><code>data-branch</code> on an item</td><td>The branch it was committed to. Defaults to <code>main</code>. Shown as text next to the date.</td></tr>
             <tr><td><code>data-pigment</code> on an item</td><td>The branch colour, set on any one of its items.</td></tr>
             <tr><td><code>data-open</code> on an item</td><td>The branch is still running and never merges back: it runs off the top of a newest-first graph.</td></tr>
             <tr><td><code>data-current</code> on an item</td><td>Rings the commit you're at now.</td></tr>
             <tr><td><code>&lt;time&gt;</code> or <code>.when</code></td><td>The date or version, moved onto the meta line.</td></tr>
-            <tr><td><code>newest-first</code></td><td>On the element: the list runs from newest to oldest, which is the standard. A branch then forks below its last item and merges above its first. Leave it off for an oldest-first list.</td></tr>
-            <tr><td><code>seed</code>, <code>static</code></td><td>On the element: changes the brushwork, or turns off the scroll reveal.</td></tr>
+            <tr><td><code>{ newestFirst: true }</code></td><td>The list runs from newest to oldest, which is the standard. A branch then forks below its last item and merges above its first. Leave it out for an oldest-first list.</td></tr>
+            <tr><td><code>{ seed }</code></td><td>Any word or number. Changes the brushwork.</td></tr>
+            <tr><td><code>{ still: true }</code></td><td>Draws the whole graph at once, without the scroll reveal.</td></tr>
+            <tr><td><code>--lane</code></td><td>On the <code>.gitflow</code> element: how far apart the branches run. Default <code>2rem</code>, <code>1.25rem</code> on a phone.</td></tr>
           </tbody></table>
         </details>
         <p class="a11y">It stays an ordered list for screen readers. The graph is aria-hidden; branch names are inserted as visible text. With reduced motion the whole graph is painted at once.</p>
         </div>
         </div>
       </section>
+
 
       <!-- ───────────────── Voice ───────────────── -->
       <section id="voice" aria-labelledby="voice-h" class="band section" data-paint="8">
@@ -811,15 +766,15 @@
           <li><strong>Install the fonts</strong>Install the three families from <code>fonts/</code> before opening any file, so text doesn't fall back.</li>
           <li><strong>Import the variables</strong>Make a Primitives collection, a Size collection (modes Mobile and Desktop), and a Color collection per theme with one mode per paint: Deep and 1 to 8. Import each file from <code>tokens/figma/</code> into its mode. If you'd rather keep aliases, load <code>tokens-studio.json</code> in the Tokens Studio plugin instead.</li>
           <li><strong>Create the text styles</strong>Load <code>tokens-studio.json</code> in the Tokens Studio plugin and create text styles from its typography tokens: <code>wordmark</code>, <code>heading-1</code> to <code>heading-4</code>, <code>lead</code>, <code>body</code>, <code>small</code>, <code>label</code>, <code>button</code>, <code>code</code> and <code>signature</code>. Use only these.</li>
-          <li><strong>Turn the assets into components</strong>Drag in the SVGs and make each one a component. Name components after the code: <code>art-stroke/underline</code>, <code>art-button/secondary/l</code>, <code>art-tape</code>.</li>
+          <li><strong>Turn the assets into components</strong>Drag in the SVGs and make each one a component. Name components after the code: <code>stroke/underline</code>, <code>button/secondary/l</code>, <code>tape</code>.</li>
           <li><strong>Design with roles, not pigments</strong>Fill and text colours come from the Color collection (<code>surface</code>, <code>ink</code>, <code>accent</code>). Set each section frame's mode to its paint (Deep, 1, 2…) and the colours inside follow. Switch to another theme's collection to change theme. Use pigments directly only for strokes, dabs and paintings.</li>
         </ol>
 
         <h3>Page anatomy</h3>
         <p>A page is a stack of painted bands, each a different colour. It opens with the sticky header and the hero in the deep paint. The sections in <code>&lt;main&gt;</code> take paints 1, 2, 3 and so on, in order. The last section and the footer use the deep paint again, so a page opens and closes in the same colour. The footer comes after <code>&lt;/main&gt;</code>, and nothing follows it.</p>
-        <p>Drips are rare on purpose: a drip under every section is tiring, not fun. Only two things drip. The hero ends in an <code>&lt;art-drip&gt;</code> of its own. Its drips are not there at once: each waits a few seconds, then runs down on its own time. When the hero scrolls away, the header takes those same drips along without starting them again, and leaves them behind on the hero when you scroll back up. Further down, the header takes the paint of the section above the one you are reading. Each time it is repainted, the fresh paint drips again. Sections and the footer have straight edges.</p>
+        <p>Drips are rare on purpose: a drip under every section is tiring, not fun. Only two things drip. The hero ends in a <code>.drip</code> of its own. Its drips are not there at once: each waits a few seconds, then runs down on its own time. When the hero scrolls away, the header takes those same drips along without starting them again, and leaves them behind on the hero when you scroll back up. Further down, the header takes the paint of the section above the one you are reading. Each time it is repainted, the fresh paint drips again. Sections and the footer have straight edges.</p>
         <figure class="anatomy" aria-label="Page anatomy: a sticky header and a hero in the deep paint, the hero ending in a drip. Then sections in paints 1 to 4 with straight edges, a last section in the deep paint, and the footer in the deep paint.">
-          <div class="a-sec" data-paint="deep"><span>Sticky header, then the hero: deep</span><art-drip class="a-drip" pigment="--surface" seed="a1" count="7"></art-drip></div>
+          <div class="a-sec" data-paint="deep"><span>Sticky header, then the hero: deep</span><span class="drip a-drip" data-pigment="surface"></span></div>
           <div class="a-sec" data-paint="1"><span>Section, paint 1</span></div>
           <div class="a-sec" data-paint="2"><span>Section, paint 2</span></div>
           <div class="a-sec" data-paint="3"><span>Section, paint 3</span></div>
@@ -874,7 +829,1011 @@
         </div>
 
         <h3>Handing off</h3>
-        <p>Name layers after components and their attributes (<code>art-canvas · pigment=complement · wet</code>), and colours after variables, never hex. Mark motion with the motion tokens instead of drawing it. For a gitflow, list each entry's branch, colour and whether it's still open; the code paints the graph.</p>
+        <p>Name layers after components and their attributes (<code>button · variant=secondary · size=l</code>), and colours after variables, never hex. Mark motion with the motion tokens instead of drawing it. For a gitflow, list each entry's branch, colour and whether it's still open; the code paints the graph.</p>
+        </div>
+        </div>
+      </section>
+
+      <!-- ───────────────── artui ───────────────── -->
+      <section id="artui" aria-labelledby="artui-h" class="band section" data-paint="2">
+        <div class="inner">
+        <div class="section-head">
+        <h2 id="artui-h" class="section-title">artui</h2>
+        <p class="intro">artui's 32 accessible components, in Gesso's paint. One stylesheet sets artui's tokens from the roles and gives its components Gesso's shapes, so they follow the theme, the scheme and the band they are in.</p>
+        </div>
+        <div class="section-body">
+        <p><a href="https://github.com/artvandervennet/artui">artui</a> is copied into a site as source, each element with a stylesheet of its own. Load <code>artui.css</code> after Gesso's styles and after artui's, without a cascade layer: artui's rules are in none, and they would beat a skin in one. The order of the two makes no difference. <a href="#install">Install</a> has the steps.</p>
+<pre><code>@import "@vandervennet/gesso/artui.css";      /* after core, base, layout and the theme */</code></pre>
+        <p>The elements on this page are built from a checkout of artui by <code>npm run artui-demo</code>, in development mode: one whose markup is wrong would turn red here. Under each demo is its markup, as it is written before the element loads.</p>
+        <ul class="index" aria-label="Components">
+          <li><a href="#artui-accordion">Accordion</a></li>
+          <li><a href="#artui-breadcrumb">Breadcrumb</a></li>
+          <li><a href="#artui-button">Button</a></li>
+          <li><a href="#artui-card">Card</a></li>
+          <li><a href="#artui-combobox">Combobox</a></li>
+          <li><a href="#artui-datepicker">Datepicker</a></li>
+          <li><a href="#artui-dialog">Dialog</a></li>
+          <li><a href="#artui-disclosure">Disclosure</a></li>
+          <li><a href="#artui-menu">Dropdown menu</a></li>
+          <li><a href="#artui-error-summary">Error summary</a></li>
+          <li><a href="#artui-field">Field</a></li>
+          <li><a href="#artui-file-upload">File upload</a></li>
+          <li><a href="#artui-image">Image</a></li>
+          <li><a href="#artui-meter">Meter</a></li>
+          <li><a href="#artui-nav">Nav</a></li>
+          <li><a href="#artui-number-field">Number field</a></li>
+          <li><a href="#artui-option-group">Option group</a></li>
+          <li><a href="#artui-pagination">Pagination</a></li>
+          <li><a href="#artui-password">Password</a></li>
+          <li><a href="#artui-popover">Popover</a></li>
+          <li><a href="#artui-progress">Progress</a></li>
+          <li><a href="#artui-scheme">Scheme</a></li>
+          <li><a href="#artui-select">Select</a></li>
+          <li><a href="#artui-share">Share</a></li>
+          <li><a href="#artui-skip-link">Skip link</a></li>
+          <li><a href="#artui-slider">Slider</a></li>
+          <li><a href="#artui-switch">Switch</a></li>
+          <li><a href="#artui-table">Table</a></li>
+          <li><a href="#artui-tabs">Tabs</a></li>
+          <li><a href="#artui-toast">Toast</a></li>
+          <li><a href="#artui-tooltip">Tooltip</a></li>
+          <li><a href="#artui-tree">Tree</a></li>
+          <li><a href="#artui-deep">On the deep paint</a></li>
+        </ul>
+
+        <h3 id="artui-accordion">Accordion</h3>
+        <p>The one card: raised, no outline, a soft shadow, with a rule between the items.</p>
+        <div class="demo stack" data-code>
+          <artui-accordion>
+            <h4><button type="button" commandfor="aa-ground" command="--toggle" aria-expanded="true">What goes on first</button></h4>
+            <div id="aa-ground" data-value="ground"><p>Two thin coats of gesso, sanded between them, so the paint holds and the canvas weave still shows.</p></div>
+            <h4><button type="button" commandfor="aa-colours" command="--toggle">Which colours a theme has</button></h4>
+            <div id="aa-colours" data-value="colours" hidden="until-found"><p>Three pigments: the brand, a partner and a complement. Every other colour is mixed from them.</p></div>
+            <h4><button type="button" commandfor="aa-dark" command="--toggle">What happens after dark</button></h4>
+            <div id="aa-dark" data-value="dark" hidden="until-found"><p>The paints keep their hues and go deep, and the ink turns gesso white.</p></div>
+            <h4><button type="button" commandfor="aa-varnish" command="--toggle" aria-disabled="true">How to varnish, once it is dry</button></h4>
+            <div id="aa-varnish" data-value="varnish" hidden="until-found"><p>Wait six months, then brush on one thin coat.</p></div>
+          </artui-accordion>
+        </div>
+
+        <h3 id="artui-breadcrumb">Breadcrumb</h3>
+        <p>The steps are links like any other in Gesso, with the same thin underline that thickens under the pointer. The page you are on is plain text.</p>
+        <div class="demo" data-code>
+          <artui-breadcrumb>
+            <nav aria-label="Breadcrumb">
+              <ol>
+                <li><a href="#top">Studio</a></li>
+                <li><a href="#components">Paintings</a></li>
+                <li><a href="#artui">Landscapes</a></li>
+                <li><a href="#artui-breadcrumb" aria-current="page">The polder at dusk</a></li>
+              </ol>
+            </nav>
+          </artui-breadcrumb>
+        </div>
+        <p>With <code>collapse</code>, a narrow screen shows only the way back to the parent page.</p>
+        <div class="demo" data-code>
+          <artui-breadcrumb collapse>
+            <nav aria-label="Breadcrumb, collapsed">
+              <ol>
+                <li><a href="#top">Studio</a></li>
+                <li><a href="#artui">Sketchbooks</a></li>
+                <li><a href="#artui-breadcrumb" aria-current="page">Spring</a></li>
+              </ol>
+            </nav>
+          </artui-breadcrumb>
+        </div>
+
+        <h3 id="artui-button">Button</h3>
+        <p>A dab of paint that never moves: on hover or keyboard focus, paint spreads from its centre until it is filled. <code>data-variant</code> (<code>secondary</code>, <code>quiet</code>), <code>data-size</code> (<code>s</code>, <code>l</code>) and <code>data-nodrip</code> go on the button itself. A link that has to look like a button takes the class <code>button</code> and the same attributes.</p>
+        <div class="demo" data-code>
+          <artui-button><button type="button">Send message</button></artui-button>
+          <artui-button><button type="button" data-variant="secondary">See my work</button></artui-button>
+          <artui-button><button type="button" data-variant="quiet">Read more</button></artui-button>
+          <a class="button" href="#artui-button">A link, primary</a>
+          <a class="button" data-variant="secondary" href="#artui-button">A link, secondary</a>
+        </div>
+        <div class="demo" data-code>
+          <artui-button><button type="button" data-size="s">Small</button></artui-button>
+          <artui-button><button type="button">Medium</button></artui-button>
+          <artui-button><button type="button" data-size="l">Large</button></artui-button>
+          <artui-button><button type="button" disabled>Disabled</button></artui-button>
+          <artui-button><button type="button" data-variant="secondary" disabled>Disabled</button></artui-button>
+          <artui-button pending pending-label="Saving the sketch"><button type="button">Save the sketch</button></artui-button>
+        </div>
+        <div class="demo" data-code>
+          <artui-button><button type="button" aria-pressed="false">Varnish</button></artui-button>
+          <artui-button><button type="button" aria-pressed="true">Varnish</button></artui-button>
+        </div>
+
+        <h3 id="artui-card">Card</h3>
+        <p>A stretched canvas: raised, no outline, standing off the wall by its shadow. The link in its heading is the target for the whole card, and on hover the card grows 1% in place. A card without a link is no <code>&lt;artui-card&gt;</code>: use <code>&lt;article class="card"&gt;</code>.</p>
+        <div class="demo" data-code>
+          <ul class="card-grid" role="list">
+            <li>
+              <artui-card>
+                <h4><a href="#artui-card">Solid notes</a></h4>
+                <p>A notes app that keeps your data in your own pod.</p>
+              </artui-card>
+            </li>
+            <li>
+              <artui-card>
+                <h4><a href="#artui-card">Harbour sketches</a></h4>
+                <p>Forty mornings at the quay, in ink and one blue.</p>
+                <p>By <a href="#artui-card">Art Van der Vennet</a></p>
+              </artui-card>
+            </li>
+            <li>
+              <article class="card">
+                <h4>Unlinked study</h4>
+                <p>A card that leads nowhere is a plain article with Gesso's card class.</p>
+              </article>
+            </li>
+          </ul>
+        </div>
+
+        <h3 id="artui-combobox">Combobox</h3>
+        <p>Gesso's field with the list as a lifted card under it. The part of an option that matches what you typed is marked the way Gesso marks selected text.</p>
+        <div class="demo" data-code>
+          <artui-combobox filter>
+            <label for="acb-pigment">Pigment</label>
+            <input id="acb-pigment" name="pigment" autocomplete="off">
+            <button type="button" aria-label="Clear the pigment">×</button>
+            <div role="listbox" aria-label="Pigment" popover="manual">
+              <div role="group" aria-labelledby="acb-earths">
+                <div class="artui-combobox-group-label" id="acb-earths">Earths</div>
+                <div role="option" data-value="py43">Yellow ochre</div>
+                <div role="option" data-value="pbr7">Burnt sienna</div>
+                <div role="option" data-value="pbr7-raw">Raw umber</div>
+              </div>
+              <div role="group" aria-labelledby="acb-moderns">
+                <div class="artui-combobox-group-label" id="acb-moderns">Moderns</div>
+                <div role="option" data-value="pg7">Phthalo green</div>
+                <div role="option" data-value="pb15">Phthalo blue</div>
+                <div role="option" data-value="pr122">Rose</div>
+                <div role="option" data-value="pv19" aria-disabled="true">Violet</div>
+              </div>
+            </div>
+          </artui-combobox>
+          <artui-combobox filter>
+            <label for="acb-medium">Medium</label>
+            <input id="acb-medium" name="medium" autocomplete="off" value="Oil" disabled>
+            <div role="listbox" aria-label="Medium" popover="manual">
+              <div role="option" data-value="oil">Oil</div>
+              <div role="option" data-value="acrylic">Acrylic</div>
+              <div role="option" data-value="gouache">Gouache</div>
+              <div role="option" data-value="ink">Ink</div>
+              <div role="option" data-value="tempera">Tempera</div>
+              <div role="option" data-value="watercolour">Watercolour</div>
+            </div>
+          </artui-combobox>
+        </div>
+        <div class="demo stack" data-code>
+          <artui-field error="Choose one of the papers in the list.">
+            <label for="acb-paper">Paper</label>
+            <p data-artui-error-message></p>
+            <artui-combobox filter>
+              <input id="acb-paper" name="paper" autocomplete="off" value="Newspaper">
+              <div role="listbox" aria-label="Paper" popover="manual">
+                <div role="option" data-value="cotton">Cotton</div>
+                <div role="option" data-value="bamboo">Bamboo</div>
+                <div role="option" data-value="hemp">Hemp</div>
+                <div role="option" data-value="kozo">Kozo</div>
+                <div role="option" data-value="linen">Linen</div>
+                <div role="option" data-value="wood">Wood pulp</div>
+              </div>
+            </artui-combobox>
+          </artui-field>
+        </div>
+
+        <h3 id="artui-datepicker">Datepicker</h3>
+        <p>The label, the field and the error message keep Gesso's form look. The calendar is a lifted card, and the chosen day is a dab of the accent.</p>
+        <div class="demo" data-code>
+          <artui-datepicker>
+            <label for="ad-opening">Opening night</label>
+            <p id="ad-opening-error" data-artui-error-message></p>
+            <input id="ad-opening" type="date" name="opening" value="2026-12-18" min="2026-12-01" aria-describedby="ad-opening-error">
+          </artui-datepicker>
+          <artui-datepicker>
+            <label for="ad-hanging">Hanging day</label>
+            <p id="ad-hanging-error" data-artui-error-message>The gallery is free from 1 December.</p>
+            <input id="ad-hanging" type="date" name="hanging" value="2026-11-20" min="2026-12-01" aria-invalid="true" aria-describedby="ad-hanging-error">
+          </artui-datepicker>
+          <artui-datepicker>
+            <label for="ad-closing">Closing day</label>
+            <input id="ad-closing" type="date" name="closing" value="2027-01-31" disabled>
+          </artui-datepicker>
+        </div>
+
+        <h3 id="artui-dialog">Dialog</h3>
+        <p>Gesso's <code>.dialog</code>: the one card, lifted, on a darkened page. With <code>alert</code> it asks before something that can't be undone, and only its buttons close it.</p>
+        <div class="demo" data-code>
+          <artui-button><button data-variant="secondary" type="button" commandfor="ad-title" command="show-modal">Rename the sketch</button></artui-button>
+          <artui-dialog>
+            <dialog id="ad-title">
+              <h2>Rename this sketch</h2>
+              <p data-artui-description>The name is on the label beside it, and in the catalogue.</p>
+              <button type="button" commandfor="ad-title" command="close" aria-label="Close">×</button>
+              <div>
+                <label for="ad-title-name">Name</label>
+                <input id="ad-title-name" name="title" value="Harbour at dusk">
+              </div>
+              <form method="dialog" class="actions">
+                <artui-button><button type="submit" data-variant="secondary" value="keep">Keep the old name</button></artui-button>
+                <artui-button><button type="submit" value="rename">Rename</button></artui-button>
+              </form>
+            </dialog>
+          </artui-dialog>
+          <artui-button><button data-variant="secondary" type="button" commandfor="ad-delete" command="show-modal">Delete the sketch</button></artui-button>
+          <artui-dialog alert>
+            <dialog id="ad-delete">
+              <h2>Delete this sketch?</h2>
+              <p data-artui-description>The sketch and its notes are gone for good. Nobody else had it open.</p>
+              <form method="dialog" class="actions">
+                <artui-button><button type="submit" data-variant="secondary" value="keep" data-artui-cancel autofocus>Keep it</button></artui-button>
+                <artui-button><button type="submit" value="delete">Delete the sketch</button></artui-button>
+              </form>
+            </dialog>
+          </artui-dialog>
+        </div>
+
+        <h3 id="artui-disclosure">Disclosure</h3>
+        <p>A summary with an arrow that turns. The content slides open, with room around it for the focus ring.</p>
+        <div class="demo stack" data-code>
+          <artui-disclosure>
+            <details open>
+              <summary>What is in the box</summary>
+              <p>Twelve tubes of oil paint, two brushes and a palette knife. <a href="#artui-disclosure">See the colours</a>.</p>
+            </details>
+          </artui-disclosure>
+          <artui-disclosure>
+            <details>
+              <summary>How the paint is packed</summary>
+              <p>Upright, in paper, so a tube that leaks stains only itself.</p>
+            </details>
+          </artui-disclosure>
+          <artui-disclosure>
+            <h4><button type="button" commandfor="adisc-care" command="--toggle">Caring for the brushes</button></h4>
+            <div id="adisc-care" hidden="until-found"><p>Wipe them, rinse them in white spirit, then wash them with soap and lay them flat.</p></div>
+          </artui-disclosure>
+        </div>
+
+        <h3 id="artui-menu">Dropdown menu</h3>
+        <p>Gesso's <code>.menu</code>: a lifted card of 44px items that take the accent wash under the pointer. A menubar is the same card lying down.</p>
+        <div class="demo" data-code>
+          <artui-menu>
+            <button type="button" commandfor="am-arrange" command="toggle-popover">Arrange</button>
+            <div id="am-arrange" popover>
+              <div focusgroup="menu nomemory">
+                <button type="button">Bring to front</button>
+                <button type="button">Send to back</button>
+                <hr aria-hidden="true">
+                <button type="button" aria-disabled="true">Group</button>
+                <button type="button" commandfor="am-align" command="toggle-popover">Align</button>
+                <div id="am-align" popover>
+                  <div focusgroup="menu nomemory">
+                    <button type="button">Left</button>
+                    <button type="button">Centre</button>
+                    <button type="button">Right</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </artui-menu>
+        </div>
+        <p>Several menus in one bar are an <code>&lt;artui-menubar&gt;</code>. It is one Tab stop: the arrow keys move along it.</p>
+        <div class="demo" data-code>
+          <artui-menubar aria-label="Sketch">
+            <button type="button" commandfor="am-file" command="toggle-popover">File</button>
+            <div id="am-file" popover>
+              <div focusgroup="menu nomemory">
+                <button type="button">New sketch</button>
+                <button type="button">Save</button>
+                <hr aria-hidden="true">
+                <button type="button">Print</button>
+              </div>
+            </div>
+            <button type="button" commandfor="am-edit" command="toggle-popover">Edit</button>
+            <div id="am-edit" popover>
+              <div focusgroup="menu nomemory">
+                <button type="button">Undo the last stroke</button>
+                <button type="button">Copy</button>
+              </div>
+            </div>
+            <button type="button" commandfor="am-view" command="toggle-popover">View</button>
+            <div id="am-view" popover>
+              <div focusgroup="menu nomemory">
+                <button type="button">Zoom in</button>
+                <button type="button">Zoom out</button>
+              </div>
+            </div>
+          </artui-menubar>
+        </div>
+        <p>A context menu opens on a right click, a long press or the context-menu key.</p>
+        <div class="demo" data-code>
+          <artui-menu>
+            <div data-artui-context-trigger>
+              <artui-button><button data-variant="quiet" type="button">harbour-at-dusk.svg</button></artui-button>
+            </div>
+            <div popover>
+              <div focusgroup="menu nomemory" aria-label="Sketch actions">
+                <button type="button">Rename</button>
+                <button type="button">Delete</button>
+              </div>
+            </div>
+          </artui-menu>
+        </div>
+
+        <h3 id="artui-error-summary">Error summary</h3>
+        <p>The one card, with the bar in the danger colour that every error message has.</p>
+        <p>Send the form as it is: the summary lists what is missing, each a link to its field.</p>
+        <div class="demo stack" data-code>
+          <form class="stack" method="dialog" novalidate>
+            <artui-error-summary>
+              <h4>The painting can't be entered yet</h4>
+              <ul></ul>
+            </artui-error-summary>
+            <artui-field validation value-missing-message="Give the painting a title.">
+              <label for="aes-title">Title</label>
+              <p data-artui-error-message></p>
+              <input id="aes-title" name="title" required>
+            </artui-field>
+            <artui-field validation value-missing-message="Say what it is painted on, the ground.">
+              <label for="aes-ground">Ground</label>
+              <p data-artui-error-message></p>
+              <input id="aes-ground" name="ground" required>
+            </artui-field>
+            <div class="actions">
+              <artui-button><button type="submit">Enter the painting</button></artui-button>
+            </div>
+          </form>
+        </div>
+
+        <h3 id="artui-field">Field</h3>
+        <p>A plain control in a field is Gesso's field: a 1.5px edge, 44px tall, on the raised surface. The hint is small and muted, and the error message has the danger bar.</p>
+        <div class="demo stack" data-code>
+          <artui-field>
+            <label for="afd-title">Title of the painting</label>
+            <p data-artui-hint>As it will read on the card beside it.</p>
+            <p data-artui-error-message></p>
+            <input id="afd-title" name="title" value="Low tide" required>
+          </artui-field>
+          <artui-field error="Write the year with four digits, such as 2026.">
+            <label for="afd-year">Year</label>
+            <p data-artui-hint>The year you finished it.</p>
+            <p data-artui-error-message></p>
+            <input id="afd-year" name="year" inputmode="numeric" value="26">
+          </artui-field>
+          <artui-field>
+            <label for="afd-ground">Ground</label>
+            <select id="afd-ground" name="ground">
+              <option value="canvas" selected>Canvas</option>
+              <option value="linen">Linen</option>
+              <option value="panel">Wood panel</option>
+            </select>
+          </artui-field>
+          <artui-field marker="optional" counter>
+            <label for="afd-notes">Notes for the framer</label>
+            <textarea id="afd-notes" name="notes" rows="3" maxlength="120">Leave the edges bare.</textarea>
+          </artui-field>
+          <artui-field>
+            <label for="afd-number">Catalogue number</label>
+            <p data-artui-hint>The studio gives it out.</p>
+            <input id="afd-number" name="number" value="GS-0142" readonly>
+          </artui-field>
+          <artui-field>
+            <label for="afd-price">Price</label>
+            <p data-artui-hint>You can set it once the painting is dry.</p>
+            <input id="afd-price" name="price" value="Not for sale yet" disabled>
+          </artui-field>
+        </div>
+
+        <h3 id="artui-file-upload">File upload</h3>
+        <p>The button looks like a secondary button, and the input gets no field around it. A chosen file is a small card, and the drop area has a field's edge, dashed.</p>
+        <div class="demo stack" data-code>
+          <artui-field>
+            <label for="afu-photos">Photos of the painting</label>
+            <p data-artui-hint>JPG or PNG, up to 5 MB each.</p>
+            <p data-artui-error-message></p>
+            <artui-file-upload max-size="5000000" drop-area>
+              <input id="afu-photos" type="file" name="photos" accept=".jpg,.jpeg,.png" multiple>
+              <ul data-artui-file-list></ul>
+            </artui-file-upload>
+          </artui-field>
+          <artui-field error="Add the sketch you started from.">
+            <label for="afu-sketch">First sketch</label>
+            <p data-artui-error-message></p>
+            <artui-file-upload>
+              <input id="afu-sketch" type="file" name="sketch">
+              <ul data-artui-file-list></ul>
+            </artui-file-upload>
+          </artui-field>
+          <artui-field>
+            <label for="afu-certificate">Certificate</label>
+            <p data-artui-hint>You can add it once the painting is signed.</p>
+            <artui-file-upload>
+              <input id="afu-certificate" type="file" name="certificate" disabled>
+              <ul data-artui-file-list></ul>
+            </artui-file-upload>
+          </artui-field>
+        </div>
+
+        <h3 id="artui-image">Image</h3>
+        <p>artui has no stylesheet for it. Gesso keeps the picture's shape when it narrows and gives it canvas corners.</p>
+        <div class="demo" data-code>
+          <artui-image>
+            <img src="design-kit/assets/canvas-studies/study-brand.svg" alt="A canvas study: broad strokes of phthalo green on a white ground" width="320" height="240">
+          </artui-image>
+        </div>
+
+        <h3 id="artui-meter">Meter</h3>
+        <p>The rail of a progress bar. A good value is in the success colour, a worse one in the colour of a warning or an error, on the deep paint too.</p>
+        <p>The text beside the bar says what its colour does.</p>
+        <div class="demo stack" data-code>
+          <div>
+            <label for="ame-canvas">Canvas left on the roll</label>
+            <artui-meter>
+              <meter id="ame-canvas" min="0" max="10" low="2" high="5" optimum="10" value="7"></meter>
+              <span data-artui-value>7 of 10 metres, plenty</span>
+            </artui-meter>
+          </div>
+          <div>
+            <label for="ame-gesso">Gesso in the bucket</label>
+            <artui-meter>
+              <meter id="ame-gesso" min="0" max="5" low="1" high="3" optimum="5" value="2"></meter>
+              <span data-artui-value>2 of 5 litres, running low</span>
+            </artui-meter>
+          </div>
+          <div>
+            <label for="ame-varnish">Varnish in the tin</label>
+            <artui-meter>
+              <meter id="ame-varnish" min="0" max="100" low="20" high="60" optimum="100" value="8"></meter>
+              <span data-artui-value>8 of 100 ml, almost empty</span>
+            </artui-meter>
+          </div>
+        </div>
+
+        <h3 id="artui-nav">Nav</h3>
+        <p>Quiet links in a row. The one you are at is bolder and darker and has a brushstroke under it, never colour alone. Under 48rem the links fold under the Menu button. Around one, <code>.header</code> is the sticky page header: see <a href="#c-header">paintHeader</a>.</p>
+        <div class="demo" data-code>
+          <artui-nav>
+            <nav aria-label="Sketchbook">
+              <button type="button" commandfor="an-pages" command="--toggle">Menu</button>
+              <ul id="an-pages">
+                <li><a href="#artui-nav" aria-current="page">Sketches</a></li>
+                <li><a href="#artui-nav">Paintings</a></li>
+                <li><a href="#artui-nav">Prints</a></li>
+                <li data-fold><artui-button><button type="button" data-variant="secondary" data-size="s">Log out</button></artui-button></li>
+              </ul>
+            </nav>
+          </artui-nav>
+        </div>
+
+        <h3 id="artui-number-field">Number field</h3>
+        <p>The box around the row is Gesso's field, and the step buttons divide it with borders as thick as its edge.</p>
+        <div class="demo stack" data-code>
+          <artui-field>
+            <label for="anf-width">Width of the canvas</label>
+            <p data-artui-hint>From 10 to 200 cm, in steps of 5.</p>
+            <p data-artui-error-message></p>
+            <artui-number-field min="10" max="200" step="5" step-buttons>
+              <input id="anf-width" name="width" value="60">
+              <span data-artui-unit>cm</span>
+            </artui-number-field>
+          </artui-field>
+          <artui-field error="Order at least 1 tube.">
+            <label for="anf-tubes">Tubes of ochre</label>
+            <p data-artui-error-message></p>
+            <artui-number-field min="1" max="24" step-buttons>
+              <input id="anf-tubes" name="tubes" value="1">
+            </artui-number-field>
+          </artui-field>
+          <artui-field>
+            <label for="anf-coats">Coats of varnish</label>
+            <p data-artui-hint>You can choose once the paint is dry.</p>
+            <artui-number-field min="0" max="5" step-buttons>
+              <input id="anf-coats" name="coats" value="2" disabled>
+            </artui-number-field>
+          </artui-field>
+        </div>
+
+        <h3 id="artui-option-group">Option group</h3>
+        <p>Radios and checkboxes in the accent, on 44px rows. As cards, an option has no outline until it is chosen: then it gets an edge in the accent and the accent wash.</p>
+        <div class="demo stack" data-code>
+          <artui-option-group>
+            <fieldset>
+              <legend>Finish</legend>
+              <p data-artui-hint>It goes on when the paint is dry.</p>
+              <label><input type="radio" name="finish" value="matt" checked> Matt</label>
+              <label><input type="radio" name="finish" value="satin"> Satin</label>
+              <label><input type="radio" name="finish" value="gloss" disabled> Gloss</label>
+            </fieldset>
+          </artui-option-group>
+          <artui-option-group orientation="horizontal">
+            <fieldset>
+              <legend>Format</legend>
+              <label><input type="radio" name="format" value="portrait" checked> Portrait</label>
+              <label><input type="radio" name="format" value="landscape"> Landscape</label>
+              <label><input type="radio" name="format" value="square"> Square</label>
+            </fieldset>
+          </artui-option-group>
+          <artui-option-group variant="cards">
+            <fieldset>
+              <legend>Ground</legend>
+              <label>
+                <input type="radio" name="ground" value="canvas" aria-labelledby="aog-canvas" checked>
+                <span id="aog-canvas">Canvas</span>
+                <span data-artui-description>Two coats of gesso, the weave still shows.</span>
+              </label>
+              <label>
+                <input type="radio" name="ground" value="panel" aria-labelledby="aog-panel">
+                <span id="aog-panel">Wood panel</span>
+                <span data-artui-description>Sanded smooth, for fine lines.</span>
+              </label>
+              <label>
+                <input type="radio" name="ground" value="linen" aria-labelledby="aog-linen" disabled>
+                <span id="aog-linen">Linen</span>
+                <span data-artui-description>Back in the shop in March.</span>
+              </label>
+            </fieldset>
+          </artui-option-group>
+        </div>
+        <div class="demo stack" data-code>
+          <artui-option-group multiple variant="cards" orientation="horizontal">
+            <fieldset>
+              <legend>Extras</legend>
+              <label><input type="checkbox" name="extras" value="frame" checked> A frame</label>
+              <label><input type="checkbox" name="extras" value="varnish" checked> Varnish</label>
+              <label><input type="checkbox" name="extras" value="card"> A signed card</label>
+            </fieldset>
+          </artui-option-group>
+          <artui-option-group multiple error="Choose at least one brush.">
+            <fieldset>
+              <legend>Brushes</legend>
+              <p data-artui-error-message></p>
+              <label><input type="checkbox" name="brushes" value="flat"> Flat</label>
+              <label><input type="checkbox" name="brushes" value="round"> Round</label>
+            </fieldset>
+          </artui-option-group>
+          <artui-option-group variant="cards" error="Choose how the painting travels.">
+            <fieldset>
+              <legend>Delivery</legend>
+              <p data-artui-error-message></p>
+              <label><input type="radio" name="delivery" value="crate"> In a crate</label>
+              <label><input type="radio" name="delivery" value="studio"> Collect it from the studio</label>
+            </fieldset>
+          </artui-option-group>
+        </div>
+
+        <h3 id="artui-pagination">Pagination</h3>
+        <p>The current page is a dab of paint and bold, not colour alone.</p>
+        <div class="demo stack" data-code>
+          <artui-pagination>
+            <nav aria-label="Pages of paintings">
+              <a href="#artui-pagination" rel="prev" aria-label="Previous page"></a>
+              <ul>
+                <li><a href="#artui-pagination" aria-label="Page 1">1</a></li>
+                <li>…</li>
+                <li><a href="#artui-pagination" aria-label="Page 5">5</a></li>
+                <li><a href="#artui-pagination" aria-label="Page 6" aria-current="page">6</a></li>
+                <li><a href="#artui-pagination" aria-label="Page 7">7</a></li>
+                <li>…</li>
+                <li><a href="#artui-pagination" aria-label="Page 12">12</a></li>
+              </ul>
+              <a href="#artui-pagination" rel="next" aria-label="Next page"></a>
+            </nav>
+          </artui-pagination>
+          <artui-pagination>
+            <nav aria-label="Pages of sketches">
+              <span aria-hidden="true"></span>
+              <ul>
+                <li><a href="#artui-pagination" aria-label="Page 1" aria-current="page">1</a></li>
+                <li><a href="#artui-pagination" aria-label="Page 2">2</a></li>
+                <li><a href="#artui-pagination" aria-label="Page 3">3</a></li>
+              </ul>
+              <a href="#artui-pagination" rel="next" aria-label="Next page"></a>
+            </nav>
+          </artui-pagination>
+        </div>
+
+        <h3 id="artui-password">Password</h3>
+        <p>Gesso's field with the eye at its end. The eye is muted until it is pointed at or pressed.</p>
+        <div class="demo stack" data-code>
+          <artui-password>
+            <label for="ap-studio">Studio password</label>
+            <input id="ap-studio" name="password" type="password" autocomplete="current-password" value="ultramarine">
+          </artui-password>
+          <artui-password>
+            <label for="ap-wrong">Password, refused</label>
+            <input id="ap-wrong" name="password-wrong" type="password" autocomplete="current-password" value="umber" aria-invalid="true">
+          </artui-password>
+          <artui-password>
+            <label for="ap-off">Password, disabled</label>
+            <input id="ap-off" name="password-off" type="password" autocomplete="current-password" disabled>
+          </artui-password>
+        </div>
+
+        <h3 id="artui-popover">Popover</h3>
+        <p>The one card, lifted, as far from its button as a menu.</p>
+        <div class="demo" data-code>
+          <artui-button><button data-variant="secondary" type="button" popovertarget="apop-drying">Drying time</button></artui-button>
+          <artui-popover>
+            <div id="apop-drying" popover>
+              <p>Dry to the touch in two days. Leave it six months before you <a href="#artui-popover">varnish</a>.</p>
+            </div>
+          </artui-popover>
+          <artui-button><button data-variant="secondary" type="button" popovertarget="apop-title">Name the painting</button></artui-button>
+          <artui-popover>
+            <dialog id="apop-title" popover aria-labelledby="apop-title-h">
+              <h4 id="apop-title-h">Name the painting</h4>
+              <div>
+                <label for="apop-title-name">Title</label>
+                <input id="apop-title-name" name="title" autocomplete="off">
+              </div>
+              <div class="actions">
+                <artui-button><button type="button" commandfor="apop-title" command="hide-popover">Save the title</button></artui-button>
+              </div>
+              <button type="button" commandfor="apop-title" command="hide-popover" aria-label="Close"><span aria-hidden="true">×</span></button>
+            </dialog>
+          </artui-popover>
+        </div>
+
+        <h3 id="artui-progress">Progress</h3>
+        <p>Paint in a sunken rail with an input's edge. Without a value the paint runs along the rail.</p>
+        <div class="demo stack" data-code>
+          <div>
+            <label for="ap-upload">Uploading sketches</label>
+            <artui-progress>
+              <progress id="ap-upload" max="8" value="3"></progress>
+              <span data-artui-value>3 of 8 sketches</span>
+            </artui-progress>
+          </div>
+          <div>
+            <label for="ap-done">Sanding the ground</label>
+            <artui-progress>
+              <progress id="ap-done" max="2" value="2"></progress>
+              <span data-artui-value>Both coats done</span>
+            </artui-progress>
+          </div>
+          <div>
+            <label for="ap-mixing">Mixing the paints</label>
+            <artui-progress>
+              <progress id="ap-mixing"></progress>
+            </artui-progress>
+          </div>
+        </div>
+
+        <h3 id="artui-scheme">Scheme</h3>
+        <p>One quiet button: a dab of paint that shows the scheme (hollow for light, full for dark, half for the system) and the scheme in words. As a fieldset it is three radios. With <code>remember</code> it keeps the choice on this device. The one in this page's header has <code>storage-key="gesso-scheme"</code> as well, which is where the line in <code>&lt;head&gt;</code> reads the scheme before the page paints.</p>
+        <div class="demo" data-code>
+          <artui-scheme remember storage-key="gesso-scheme">
+            <button type="button">
+              <span class="artui-scheme-indicator" aria-hidden="true"></span>
+              <span data-artui-when="auto">System</span>
+              <span data-artui-when="light">Light</span>
+              <span data-artui-when="dark">Dark</span>
+            </button>
+          </artui-scheme>
+        </div>
+        <div class="demo" data-code>
+          <artui-scheme remember storage-key="gesso-scheme">
+            <fieldset>
+              <legend>Colour scheme</legend>
+              <label><input type="radio" name="as-scheme" value="auto"> System</label>
+              <label><input type="radio" name="as-scheme" value="light"> Light</label>
+              <label><input type="radio" name="as-scheme" value="dark"> Dark</label>
+            </fieldset>
+          </artui-scheme>
+        </div>
+
+        <h3 id="artui-select">Select</h3>
+        <p>One choice is the native <code>&lt;select&gt;</code> in Gesso's field look. Several choices are a field of chips with a list under it.</p>
+        <div class="demo" data-code>
+          <artui-select>
+            <label for="as-theme">Theme</label>
+            <select id="as-theme" name="theme">
+              <option value="studio" selected>Studio</option>
+              <option value="harbour">Harbour</option>
+              <option value="plum">Plum</option>
+            </select>
+          </artui-select>
+          <div class="stack">
+            <artui-select>
+              <label for="as-size">Canvas size</label>
+              <select id="as-size" name="size" required aria-invalid="true" aria-describedby="as-size-error">
+                <option value="">Choose a size</option>
+                <option value="small">30 × 40 cm</option>
+                <option value="large">60 × 80 cm</option>
+              </select>
+            </artui-select>
+            <p id="as-size-error" class="form-message" role="alert">Choose a size, so we can cut the canvas.</p>
+          </div>
+          <artui-select>
+            <label for="as-frame">Frame</label>
+            <select id="as-frame" name="frame" disabled>
+              <option value="oak" selected>Oak</option>
+            </select>
+          </artui-select>
+          <artui-select show-clear-all>
+            <label for="as-paints">Paints</label>
+            <select id="as-paints" name="paints" multiple>
+              <optgroup label="Light">
+                <option value="1" selected>Paint 1</option>
+                <option value="3">Paint 3</option>
+              </optgroup>
+              <optgroup label="Deeper">
+                <option value="2" selected>Paint 2</option>
+                <option value="4" disabled>Paint 4</option>
+              </optgroup>
+            </select>
+          </artui-select>
+        </div>
+
+        <h3 id="artui-share">Share</h3>
+        <p>An outline in the accent, like a secondary button. It opens the share sheet where there is one and copies the link where there is none, and says which in its own words.</p>
+        <div class="demo" data-code>
+          <artui-share url="#artui-share" text="Here is my sketchbook.">
+            <button type="button">
+              <span data-artui-wording="share">Share the sketchbook</span>
+              <span data-artui-wording="copy">Copy the link</span>
+              <span data-artui-wording="copied">Link copied</span>
+            </button>
+          </artui-share>
+        </div>
+
+        <h3 id="artui-skip-link">Skip link</h3>
+        <p>A dab of the accent in the corner, shown only while it has focus. It is the first thing in <code>&lt;body&gt;</code>, so there is one per page and this page's own is the demo: go to the top and press Tab.</p>
+<pre><code>&lt;body&gt;
+  &lt;artui-skip-link&gt;&lt;a href="#main"&gt;Skip to content&lt;/a&gt;&lt;/artui-skip-link&gt;
+  …
+  &lt;main id="main" tabindex="-1"&gt;…&lt;/main&gt;
+&lt;/body&gt;</code></pre>
+
+        <h3 id="artui-slider">Slider</h3>
+        <p>The fill and the thumb's ring are the accent, and the rail is an input's edge.</p>
+        <div class="demo" data-code>
+          <artui-slider show-values>
+            <input type="range" name="drip" min="0" max="100" step="5" value="40" aria-label="Drip length" aria-valuetext="40%">
+          </artui-slider>
+          <artui-slider aria-label="Price range" show-values>
+            <input type="range" name="min-price" min="0" max="1000" step="10" value="100" aria-label="Lowest price" aria-valuetext="€100">
+            <input type="range" name="max-price" min="0" max="1000" step="10" value="750" aria-label="Highest price" aria-valuetext="€750">
+          </artui-slider>
+          <artui-slider show-values>
+            <input type="range" name="gloss" min="0" max="100" step="5" value="60" aria-label="Gloss" aria-valuetext="60%" disabled>
+          </artui-slider>
+        </div>
+
+        <h3 id="artui-switch">Switch</h3>
+        <p>Off is an outline with its thumb at the start, on is a filled track with its thumb at the end, so the two differ without colour.</p>
+        <div class="demo" data-code>
+          <artui-switch>
+            <label class="artui-switch-label" for="asw-grain">Canvas grain</label>
+            <input id="asw-grain" type="checkbox" role="switch">
+          </artui-switch>
+          <artui-switch>
+            <label class="artui-switch-label" for="asw-drips">Paint drips</label>
+            <input id="asw-drips" type="checkbox" role="switch" checked>
+          </artui-switch>
+          <artui-switch state-text>
+            <label class="artui-switch-label" for="asw-light">Studio light</label>
+            <input id="asw-light" type="checkbox" role="switch" checked>
+          </artui-switch>
+        </div>
+        <div class="demo" data-code>
+          <artui-switch>
+            <label class="artui-switch-label" for="asw-kiln">Drying lamp</label>
+            <input id="asw-kiln" type="checkbox" role="switch" disabled>
+          </artui-switch>
+          <artui-switch>
+            <label class="artui-switch-label" for="asw-fan">Extractor fan</label>
+            <input id="asw-fan" type="checkbox" role="switch" checked disabled>
+          </artui-switch>
+        </div>
+
+        <h3 id="artui-table">Table</h3>
+        <p>The plain table of Gesso's base styles: a rule under each row, headers in medium weight. A sort button shows its direction with an arrow.</p>
+        <p>A press on a header sorts the rows by its column.</p>
+        <div class="demo stack" data-code>
+          <artui-table sortable>
+            <table>
+              <caption>Pigments on the shelf</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-sortable="false"><label><input type="checkbox"></label></th>
+                  <th scope="col" aria-sort="ascending"><button type="button">Pigment</button></th>
+                  <th scope="col">Used for</th>
+                  <th scope="col" data-numeric>Tubes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><label><input type="checkbox" value="phthalo"></label></td>
+                  <th scope="row">Phthalo green</th>
+                  <td>The brand</td>
+                  <td data-numeric>12</td>
+                </tr>
+                <tr>
+                  <td><label><input type="checkbox" value="rose" checked></label></td>
+                  <th scope="row">Rose</th>
+                  <td>The complement</td>
+                  <td data-numeric>4</td>
+                </tr>
+                <tr>
+                  <td><label><input type="checkbox" value="ochre"></label></td>
+                  <th scope="row">Yellow ochre</th>
+                  <td>The partner</td>
+                  <td data-numeric>7</td>
+                </tr>
+              </tbody>
+            </table>
+          </artui-table>
+        </div>
+        <p>Taller or wider than its box, the table scrolls; its headers and first column stay. The cells that stay have the colour of the page's ground; on another ground, such as a card, set <code>--artui-table-header-bg</code> to that one.</p>
+        <div class="demo stack" data-code>
+          <artui-table sticky-header sticky-first-column style="--artui-table-header-bg: var(--surface-raised); --artui-table-max-block-size: 14rem">
+            <table>
+              <caption>Drying times</caption>
+              <thead>
+                <tr><th scope="col">Paint</th><th scope="col">Touch dry</th><th scope="col">Second coat</th><th scope="col">Varnish</th><th scope="col" data-numeric>Coats</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Gesso</th><td>Half an hour</td><td>After a day</td><td>Never on its own</td><td data-numeric>2</td></tr>
+                <tr><th scope="row">Acrylic</th><td>Twenty minutes</td><td>After an hour</td><td>After two weeks</td><td data-numeric>3</td></tr>
+                <tr><th scope="row">Oil</th><td>Three days</td><td>After a week</td><td>After six months</td><td data-numeric>4</td></tr>
+                <tr><th scope="row">Tempera</th><td>Five minutes</td><td>After an hour</td><td>After a month</td><td data-numeric>6</td></tr>
+                <tr><th scope="row">Gouache</th><td>Ten minutes</td><td>After an hour</td><td>Best left bare</td><td data-numeric>2</td></tr>
+              </tbody>
+            </table>
+          </artui-table>
+        </div>
+        <p>While new rows load the old ones fade, and a table without rows says so in one cell.</p>
+        <div class="demo stack" data-code>
+          <artui-table>
+            <table aria-busy="true">
+              <caption>Brushes, loading</caption>
+              <thead>
+                <tr><th scope="col">Brush</th><th scope="col" data-numeric>Width</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Flat</th><td data-numeric>24 mm</td></tr>
+                <tr><th scope="row">Round</th><td data-numeric>8 mm</td></tr>
+              </tbody>
+            </table>
+          </artui-table>
+          <artui-table>
+            <table>
+              <caption>Brushes on loan</caption>
+              <thead>
+                <tr><th scope="col">Brush</th><th scope="col">Lent to</th></tr>
+              </thead>
+              <tbody>
+                <tr data-empty><td>Every brush is in its jar.</td></tr>
+              </tbody>
+            </table>
+          </artui-table>
+        </div>
+
+        <h3 id="artui-tabs">Tabs</h3>
+        <p>Gesso's <code>.tabs</code>: the selected tab is bolder and underlined with the accent. Each label is a 44px target.</p>
+        <div class="demo stack" data-code>
+          <artui-tabs>
+            <div role="tablist" aria-label="The painting">
+              <button type="button" role="tab" value="sketch" aria-selected="true">Sketch</button>
+              <button type="button" role="tab" value="underpainting">Underpainting</button>
+              <button type="button" role="tab" value="glaze">Glaze</button>
+              <button type="button" role="tab" value="varnish" aria-disabled="true">Varnish</button>
+            </div>
+            <div role="tabpanel" data-value="sketch"><p>Charcoal on the bare canvas, rubbed back until only the lines that matter are left.</p></div>
+            <div role="tabpanel" data-value="underpainting" hidden="until-found"><p>One colour, thinned, to find the lights and the darks before the paint goes on.</p></div>
+            <div role="tabpanel" data-value="glaze" hidden="until-found"><p>Thin, clear layers over dry paint. Each one shifts the colour under it.</p></div>
+            <div role="tabpanel" data-value="varnish" hidden="until-found"><p>Not before the paint has dried for six months.</p></div>
+          </artui-tabs>
+        </div>
+        <div class="demo stack" data-code>
+          <artui-tabs orientation="vertical">
+            <div role="tablist" aria-label="The studio">
+              <button type="button" role="tab" value="brushes" aria-selected="true">Brushes</button>
+              <button type="button" role="tab" value="pigments">Pigments</button>
+              <button type="button" role="tab" value="canvas">Canvas</button>
+            </div>
+            <div role="tabpanel" data-value="brushes"><p>Hog bristle for the ground, sable for the last lines. Wash them the same evening.</p></div>
+            <div role="tabpanel" data-value="pigments" hidden="until-found"><p>Three of them: the brand, a partner and a complement. Everything else is mixed.</p></div>
+            <div role="tabpanel" data-value="canvas" hidden="until-found"><p>Linen, stretched and primed twice.</p></div>
+          </artui-tabs>
+        </div>
+
+        <h3 id="artui-toast">Toast</h3>
+        <p>The one card, lifted, with a bar at its start in the colour of the message. Its buttons are 44px with a mouse too.</p>
+        <div class="demo" data-code>
+          <artui-button><button data-variant="secondary" type="button" id="at-save">Save the sketch</button></artui-button>
+          <artui-button><button data-variant="quiet" type="button" id="at-send">Send it to the printer</button></artui-button>
+          <artui-toaster position="bottom-right"></artui-toaster>
+        </div>
+
+        <h3 id="artui-tooltip">Tooltip</h3>
+        <p>A small lifted card in the size of a label, in the colours of the page instead of the inverted ones artui uses.</p>
+        <div class="demo" data-code>
+          <artui-tooltip kind="label">
+            <artui-button>
+              <button data-variant="secondary" type="button" aria-labelledby="atip-undo">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+              </button>
+            </artui-button>
+            <span id="atip-undo" role="tooltip" popover="manual">Undo the last stroke</span>
+          </artui-tooltip>
+          <artui-tooltip kind="description">
+            <artui-button><button data-variant="secondary" type="button" aria-describedby="atip-varnish">Varnish</button></artui-button>
+            <span id="atip-varnish" role="tooltip" popover="manual">Only once the paint has dried for six months. It can't be taken off again.</span>
+          </artui-tooltip>
+        </div>
+
+        <h3 id="artui-tree">Tree</h3>
+        <p>Rows are 44px tall, and the arrow that opens a branch is a target of its own. The chosen row has the accent wash and is bold.</p>
+        <div class="demo stack" data-code>
+          <artui-tree aria-label="Sketchbook" selection-mode="single" value="dusk">
+            <ul>
+              <li aria-expanded="true">Harbour
+                <ul>
+                  <li data-value="dawn">At dawn</li>
+                  <li data-value="dusk">At dusk</li>
+                  <li>Boats
+                    <ul>
+                      <li data-value="tug">The tug</li>
+                      <li data-value="ferry">The ferry</li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+              <li>Still lifes
+                <ul>
+                  <li data-value="plums">Plums in a bowl</li>
+                </ul>
+              </li>
+              <li data-value="notes">Loose notes</li>
+            </ul>
+          </artui-tree>
+        </div>
+        <p>An item can be a link. The page you are on has <code>aria-current</code>.</p>
+        <div class="demo stack" data-code>
+          <artui-tree aria-label="Handbook">
+            <ul>
+              <li><a href="#artui-tree" aria-expanded="true">Grounds</a>
+                <ul>
+                  <li><a href="#artui-tree" aria-current="page">Gesso</a></li>
+                  <li><a href="#artui-tree">Sanding</a></li>
+                </ul>
+              </li>
+              <li><a href="#artui-tree">Varnish</a></li>
+            </ul>
+          </artui-tree>
+        </div>
+
+        <h3 id="artui-deep">On the deep paint</h3>
+        <p>Inside a band the tokens are the band's own, so the same elements read on the brand.</p>
+        <div class="demo" data-paint="deep" data-code>
+          <artui-menu>
+            <button type="button" commandfor="am-deep" command="toggle-popover">Share</button>
+            <div id="am-deep" popover>
+              <div focusgroup="menu nomemory">
+                <button type="button">Copy the link</button>
+                <button type="button">Send by mail</button>
+              </div>
+            </div>
+          </artui-menu>
+          <div>
+            <label for="as-deep">Paper</label>
+            <artui-select>
+              <select id="as-deep" name="paper">
+                <option value="cotton" selected>Cotton</option>
+                <option value="linen">Linen</option>
+              </select>
+            </artui-select>
+          </div>
+          <artui-slider show-values>
+            <input type="range" name="wash" min="0" max="100" step="5" value="60" aria-label="Wash" aria-valuetext="60%">
+          </artui-slider>
+        </div>
+
         </div>
         </div>
       </section>
@@ -884,30 +1843,55 @@
         <div class="inner">
         <div class="section-head">
         <h2 id="install-h" class="section-title">Install</h2>
-        <p class="intro">Gesso installs straight from git, and every project picks its own theme. The built CSS is committed, so projects never build Gesso themselves.</p>
+        <p class="intro">Gesso installs straight from git, and every project picks its own theme. The built CSS is committed, so projects never build Gesso themselves. The controls come from artui, which a project installs beside it.</p>
         </div>
         <div class="section-body">
         <h3>Add it to a project</h3>
-<pre><code>npm install github:artvandervennet/gesso#v1.2.0</code></pre>
+<pre><code>npm install github:artvandervennet/gesso#v2.0.0</code></pre>
         <p>The tag pins a release, so a project only changes when you bump it.</p>
+        <h3>Add artui's components</h3>
+        <p>artui is no package: its CLI copies the source of each component into the project, and the project's own bundler builds it. <code>init</code> writes <code>components.json</code>, and <code>add</code> takes one name or several.</p>
+<pre><code>npx @artui/cli@latest init
+npx @artui/cli@latest add button nav scheme dialog</code></pre>
+        <p>The element files are TypeScript and import their own CSS, so the project needs a build step that handles both, such as Vite. <code>add</code> also writes <code>artui-tokens.css</code>.</p>
         <h3>Load the styles and one theme</h3>
+        <p>Gesso's styles first, then artui's, then Gesso's skin for artui. Import the skin without <code>layer()</code>: artui's rules are in no cascade layer, and a skin in one would lose to them.</p>
 <pre><code>@import "@vandervennet/gesso/fonts.css";         /* self-hosted fonts */
 @import "@vandervennet/gesso/core.css";          /* spacing, type, motion, paints */
 @import "@vandervennet/gesso/base.css";          /* plain HTML */
 @import "@vandervennet/gesso/layout.css";        /* the page anatomy: bands, sections, cards */
-@import "@vandervennet/gesso/themes/harbour.css"; /* this project's theme */</code></pre>
+@import "@vandervennet/gesso/decor.css";         /* strokes, tape, drips, splatters, the signature */
+@import "@vandervennet/gesso/themes/harbour.css"; /* this project's theme */
+
+@import "./lib/artui/artui-tokens.css";          /* artui's tokens, where the CLI wrote them */
+@import "@vandervennet/gesso/artui.css";         /* Gesso's skin for artui */</code></pre>
+        <p>Each artui element imports its own stylesheet when the project imports the element:</p>
+<pre><code>import './components/ui/button-element.ts';
+import './components/ui/nav-element.ts';</code></pre>
+        <h3 id="scripts">Call the scripts</h3>
+        <p>Import both functions, or one file at a time. Call one where a page has the markup for it.</p>
+<pre><code>import { paintHeader, paintGitflow } from '@vandervennet/gesso';
+// or: import { paintHeader } from '@vandervennet/gesso/components/header.js';
+
+paintHeader(document.querySelector('.header'));
+paintGitflow(document.querySelector('.gitflow'), { newestFirst: true });</code></pre>
+        <p>The markup each one expects is under <a href="#c-header">paintHeader</a> and <a href="#gitflow">Gitflow</a>.</p>
         <h3 id="layout">Lay out the page</h3>
-        <p><code>layout.css</code> is the page anatomy as classes. With it a new site has the same structure as this one without writing layout of its own: this page uses nothing else.</p>
-<pre><code>&lt;art-header label="Sections" data-paint="deep"&gt;…&lt;/art-header&gt;
+        <p><code>layout.css</code> is the page anatomy as classes. With it a new site has the same structure as this one without writing layout of its own.</p>
+<pre><code>&lt;artui-skip-link&gt;&lt;a href="#main"&gt;Skip to content&lt;/a&gt;&lt;/artui-skip-link&gt;
+
+&lt;header class="header" data-paint="deep"&gt;…&lt;/header&gt;
 
 &lt;main id="main" tabindex="-1"&gt;
   &lt;div class="band hero" data-paint="deep" id="top"&gt;
     &lt;div class="inner"&gt;
       &lt;h1&gt;…&lt;/h1&gt;
       &lt;p class="lead"&gt;…&lt;/p&gt;
-      &lt;div class="actions"&gt;…&lt;/div&gt;
+      &lt;div class="actions"&gt;
+        &lt;a class="button" data-size="l" href="#work"&gt;…&lt;/a&gt;
+      &lt;/div&gt;
     &lt;/div&gt;
-    &lt;art-drip class="band-drip" pigment="--surface" stagger flush&gt;&lt;/art-drip&gt;
+    &lt;span class="drip band-drip" data-pigment="surface"&gt;&lt;/span&gt;
   &lt;/div&gt;
 
   &lt;section class="band section" data-paint="1" id="about" aria-labelledby="about-h"&gt;
@@ -925,34 +1909,35 @@
   &lt;div class="inner"&gt;
     &lt;p class="footer-note"&gt;Something not quite right, or something missing?
       &lt;a href="https://github.com/you/your-site/issues/new/choose"&gt;Open an issue on GitHub&lt;/a&gt;.&lt;/p&gt;
-    &lt;art-signature year="2026"&gt;…&lt;/art-signature&gt;
+    &lt;p class="signature" data-year="26"&gt;&lt;span&gt;Signed: …&lt;/span&gt;&lt;/p&gt;
   &lt;/div&gt;
 &lt;/footer&gt;</code></pre>
         <div class="table-scroll">
           <table>
             <thead><tr><th scope="col">Class</th><th scope="col">What it is</th></tr></thead>
             <tbody>
+              <tr><td><code>.header</code></td><td>The sticky page header around an <code>&lt;artui-nav&gt;</code>. Its rules are in <code>artui.css</code>; <code>paintHeader()</code> repaints it.</td></tr>
               <tr><td><code>.band</code></td><td>A painted band of the page. Put <code>data-paint</code> on it.</td></tr>
               <tr><td><code>.inner</code></td><td>The content of a band: centred, at most 80rem wide, with the page gutter.</td></tr>
-              <tr><td><code>.band-drip</code></td><td>An <code>&lt;art-drip&gt;</code> on the bottom edge of a band. Only the hero has one.</td></tr>
+              <tr><td><code>.band-drip</code></td><td>A <code>.drip</code> on the bottom edge of a band. Only the hero has one.</td></tr>
               <tr><td><code>.hero</code>, <code>.lead</code>, <code>.actions</code></td><td>The opening band: a large title, one sentence that says what this is, and a row of buttons.</td></tr>
+              <tr><td><code>.button</code></td><td>A link that looks like a button: <code>&lt;a class="button" data-variant="secondary"&gt;</code>. From <code>artui.css</code>, with the same variants and sizes as <code>&lt;artui-button&gt;</code>.</td></tr>
               <tr><td><code>.section</code></td><td>A band with a title column and a content column from 60rem up. Inside it: <code>.section-head</code> (with <code>.section-title</code> and an optional <code>.intro</code>) and <code>.section-body</code>. The head stays in view while its section scrolls.</td></tr>
               <tr><td><code>.longform</code></td><td>Running text meant to be read, a step larger than body text.</td></tr>
-              <tr><td><code>.card</code></td><td>The one card: a raised surface with no outline, on <code>--shadow-card</code>. <code>&lt;art-canvas&gt;</code> looks the same.</td></tr>
+              <tr><td><code>.card</code></td><td>The one card: a raised surface with no outline, on <code>--shadow-card</code>. <code>&lt;artui-card&gt;</code>, a card that is a link, looks the same.</td></tr>
               <tr><td><code>.card-grid</code></td><td>Cards one or two wide. With an odd number, the first card takes the whole first row, so the last row never has a hole.</td></tr>
               <tr><td><code>.field-row</code>, <code>.form-message</code></td><td>A field with its button beside it, and what the form says back.</td></tr>
               <tr><td><code>.stack</code></td><td>A vertical list of cards or rows: a feed, a thread.</td></tr>
               <tr><td><code>.avatar</code></td><td>A person: a photo or an initial in a dab of paint. <code>.small</code> and <code>.large</code>.</td></tr>
-              <tr><td><code>.dialog</code></td><td>A native <code>&lt;dialog&gt;</code> opened with <code>showModal()</code>: the one card, lifted, with the browser's own focus handling and Escape.</td></tr>
-              <tr><td><code>.menu</code></td><td>A menu on the popover API: <code>&lt;div class="menu" popover&gt;</code> with links or buttons inside. Add <code>.anchored</code> and a <code>position-anchor</code> to hang it under its button.</td></tr>
-              <tr><td><code>.tabs</code></td><td>A <code>role="tablist"</code> of <code>role="tab"</code> buttons. The selected one is bolder and underlined.</td></tr>
+              <tr><td><code>.dialog</code>, <code>.menu</code>, <code>.tabs</code></td><td>A native <code>&lt;dialog&gt;</code>, a popover menu and a tablist without artui. Where a project has artui, use <code>&lt;artui-dialog&gt;</code>, <code>&lt;artui-menu&gt;</code> and <code>&lt;artui-tabs&gt;</code>: they look the same and bring the keyboard behaviour.</td></tr>
               <tr><td><code>.skeleton</code>, <code>.empty</code></td><td>Something is on its way, and nothing is here. The skeleton doesn't shimmer.</td></tr>
+              <tr><td><code>.gitflow</code></td><td>A list that <code>paintGitflow()</code> draws a git graph beside.</td></tr>
               <tr><td><code>.page-footer</code></td><td>The footer after <code>&lt;main&gt;</code>: same deep paint as the last section, no rule, the signature bottom right.</td></tr>
               <tr><td><code>.footer-note</code></td><td>One sentence in the footer, small and muted, on a line of its own. Every site uses it to say where to report a fault, with the same words and a link to its own repo at <code>/issues/new/choose</code>: GitHub asks there whether it is a bug or a feature, and opens an empty issue when the repo has no forms for them.</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="space-4-above">Everything in it sits in the cascade layer <code>gesso.layout</code>, so a project's own styles override it without extra specificity.</p>
+        <p class="space-4-above">Everything in <code>layout.css</code> sits in the cascade layer <code>gesso.layout</code>, so a project's own styles override it without extra specificity.</p>
         <h3>Write styles with Sass</h3>
         <p>Projects that use Sass get the tokens as functions and the breakpoints as mixins. A token that doesn't exist fails the build: <code>space(5)</code> is an error, because the 4px grid has no step 5.</p>
 <pre><code>@use '@vandervennet/gesso/scss' as *;
@@ -979,16 +1964,13 @@
             </tbody>
           </table>
         </div>
-        <h3>Load the components</h3>
-<pre><code>import '@vandervennet/gesso';                            // every component
-import '@vandervennet/gesso/components/art-gitflow.js'; // or one at a time</code></pre>
         <h3>Give a project its own theme</h3>
         <p>Write a recipe like the one in <a href="#pigments">Themes and pigments</a>, then build it into the project and import it instead of a built-in theme. The command checks every pairing and stops with an explanation if something fails.</p>
 <pre><code>npx gesso-theme theme.json --out src/styles/theme.css --hex design/theme.hex.json</code></pre>
         <h3>Change Gesso itself</h3>
-<pre><code>npm run build          # tokens, themes, contrast check, design kit
-npm version minor      # bump and tag
-git push --follow-tags</code></pre>
+<pre><code>npm run build          # tokens, themes, contrast check, scripts, decoration, design kit
+npm run check          # contrast, and that components/ and decor.css match their sources
+npx changeset          # say what changed; the release bumps the version from it</code></pre>
         <h3>What's in the box</h3>
 <pre><code>gesso/
 ├── bin/gesso-theme.mjs       builds a project's own theme
@@ -997,7 +1979,10 @@ git push --follow-tags</code></pre>
 ├── css/core.css              shared tokens, paints, text styles
 ├── css/themes/*.css          one file per built-in theme
 ├── css/base.css, fonts.css   plain HTML styles, self-hosted fonts
-├── components/               thirteen custom elements, brush.js, themes.js
+├── css/layout.css            the page anatomy as classes
+├── css/decor.css             strokes, tape, drips, splatters, the signature
+├── css/artui.css             the skin for artui's 32 components
+├── components/               header.js, gitflow.js, brush.js, themes.js
 ├── scripts/                  build, contrast check, design kit export
 ├── design-kit/               fonts, Figma tokens, SVG brushwork, PDF guide
 └── index.html                this page</code></pre>
@@ -1012,13 +1997,13 @@ git push --follow-tags</code></pre>
     <div class="inner">
       <p class="footer-note">Something not quite right, or something missing? <a href="https://github.com/artvandervennet/gesso/issues/new/choose">Open an issue on GitHub</a>.</p>
       <div class="footer-notes">
-        <span>Gesso 1.2, for vandervennet.art</span>
+        <span>Gesso 2.0, for vandervennet.art</span>
         <span>Inspired by the work of Bart Delrue and Michiel Van de Velde, with their blessing.</span>
       </div>
-      <art-signature year="2026" animate>Art Van der Vennet</art-signature>
+      <p class="signature" data-year="26" data-animate><span>Signed: Art Van der Vennet, 2026</span></p>
     </div>
   </footer>
 
-  <script src="js/docs.js"></script>
+  <script type="module" src="js/docs.js"></script>
 </body>
 </html>

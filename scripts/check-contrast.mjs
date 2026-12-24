@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { contrast } from './color.mjs';
-import { loadThemes, PAIRS, rolesIn, SCHEMES } from './theme.mjs';
+import { ARTUI_PAIRS, loadThemes, PAIRS, rolesIn, SCHEMES } from './theme.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const themes = loadThemes(JSON.parse(readFileSync(join(root, 'tokens/themes.json'), 'utf8')));
@@ -15,7 +15,7 @@ for (const t of themes) {
   for (const scheme of SCHEMES) {
     for (const paint of Object.keys(t.paints)) {
       const roles = rolesIn(t, paint, scheme);
-      for (const [fg, bg, min, why] of PAIRS) {
+      for (const [fg, bg, min, why] of [...PAIRS, ...ARTUI_PAIRS]) {
         const r = contrast(roles[fg], roles[bg]);
         checked++;
         if (r < min) fails.push(`  FAIL  ${r.toFixed(2)}:1 (≥${min})  ${fg} on ${bg} in paint ${paint}, ${scheme} — ${why}`);

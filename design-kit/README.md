@@ -24,7 +24,7 @@ Read **Gesso-design-guide.pdf** first. It's the full system: principles, themes 
 1. Install the fonts.
 2. Make a **Primitives** collection and a **Size** collection (modes: Mobile, Desktop) from the shared files. For each theme, make a **Color** collection with ten modes: Deep and 1 to 8, importing `color.deep` … `color.8` from that theme's folder. To keep aliases, load `tokens-studio.json` in Tokens Studio instead: it has a set per theme and per paint.
 3. Create text styles from the typography tokens in `tokens-studio.json` (Tokens Studio does this in one go). Use only these twelve styles.
-4. Turn the SVG assets into components, named after the code: `art-stroke/underline`, `art-button/secondary/l`, `art-tape`, `art-canvas`.
+4. Turn the SVG assets into components, named after the code: `stroke/underline`, `button/secondary/l`, `tape`, `card`.
 5. Fill and text colours always come from the Color collection, never from hex values. Set each section frame's mode to its paint; switch collection to change theme.
 
 ## The short version of the rules
