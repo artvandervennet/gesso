@@ -7,6 +7,15 @@ import { THEMES } from '../components/themes.js';
 const root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
+// The signature is signed with this year, so the page never shows last year's. The markup's
+// year is what a reader sees without JavaScript.
+const year = String(new Date().getFullYear());
+for (const signature of document.querySelectorAll('.signature[data-year]')) {
+  signature.dataset.year = year.slice(-2);
+  const words = signature.querySelector('span');
+  words.textContent = words.textContent.replace(/\d{4}$/, year);
+}
+
 // Show each demo's markup underneath it, captured before artui's elements and the scripts
 // below change it.
 for (const demo of document.querySelectorAll('.demo[data-code]')) {
