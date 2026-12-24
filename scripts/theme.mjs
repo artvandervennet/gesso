@@ -149,6 +149,19 @@ export const PAIRS = [
   ['ink', 'highlight', 4.5, 'text on a highlight'], ['on-tape', 'tape', 4.5, 'tape labels'], ['on-canvas', 'canvas', 7, 'text on a white canvas'],
 ];
 
+/** The pairings css/artui.css adds: artui's components put text, edges and rings on a raised
+    surface, a menu or a calendar, where Gesso's own pages only put cards. Checked for the built-in
+    themes by check-contrast; a project's own theme isn't held to them, so it builds as before. */
+export const ARTUI_PAIRS = [
+  ['ink-muted', 'surface-raised', 4.5, 'artui: a dialog description, a weekday, a day of another month'],
+  ['accent', 'accent-wash', 4.5, 'artui: the label of an open menu button'],
+  ['rule-strong', 'surface-raised', 3, 'artui: the edge of a field on a raised surface'],
+  ['focus', 'surface-raised', 3, 'artui: focus ring in a dialog, menu or calendar'],
+  ['accent', 'surface-raised', 3, 'artui: slider thumb and fill on a raised surface'],
+  ['success', 'surface-raised', 3, 'artui: toast mark and icon'], ['warning', 'surface-raised', 3, 'artui: toast mark and icon'],
+  ['danger', 'surface-raised', 3, 'artui: toast mark and icon'], ['info', 'surface-raised', 3, 'artui: toast mark and icon'],
+];
+
 export const SCHEMES = ['light', 'dark'];
 
 /** Roles as they resolve inside one paint, in one scheme. */

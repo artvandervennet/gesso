@@ -6,7 +6,7 @@
 // so they live here. layout.css and the components use the same values.
 $breakpoints: (
   small: 40rem,    // phones end here
-  compact: 48rem,  // below this, <art-header> folds its links into a menu
+  compact: 48rem,  // below this, the header folds its links into a menu
   wide: 60rem,     // sections become two columns
   roomy: 72rem,    // room for something beside the content column
 );
@@ -54,7 +54,7 @@ $breakpoints: (
 }
 
 /// The one card: a raised surface with no outline, standing off the page by a soft shadow.
-/// <art-canvas> and the .card class look like this; use the mixin for anything else that is a card.
+/// <artui-card> and the .card class look like this; use the mixin for anything else that is a card.
 @mixin card {
   background: role(surface-raised);
   border-radius: radius(canvas);

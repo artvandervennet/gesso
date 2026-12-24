@@ -14,7 +14,7 @@
   * { margin: 0; }
   html { -webkit-text-size-adjust: none; text-size-adjust: none; }
   img, picture, svg, video, canvas { display: block; max-width: 100%; }
-  input, textarea, select, :not(art-button) > button { font: inherit; color: inherit; }
+  input, textarea, select, button { font: inherit; color: inherit; }
   :target { scroll-margin-block-start: var(--space-8); }
   /* On a phone. No grey flash over what is tapped: every control shows its own press, with
      :active. A tap on a control is never the first half of a double tap that zooms, so its
@@ -58,7 +58,7 @@
   small { font-size: var(--step--1); }
   strong, b { font-weight: var(--weight-bold); }
 
-  :not(art-button, art-railnav, art-header) > a {
+  a:not(.button) {
     color: var(--link);
     text-decoration-line: underline;
     text-decoration-thickness: 0.08em;
@@ -69,11 +69,11 @@
   /* Hover only where there is a pointer that hovers. A phone leaves :hover on whatever was
      tapped last, until the next tap somewhere else; there the press (:active) answers. */
   @media (hover: hover) and (pointer: fine) {
-    :not(art-button, art-railnav, art-header) > a:hover { text-decoration-thickness: 0.18em; }
+    a:not(.button):hover { text-decoration-thickness: 0.18em; }
   }
-  :not(art-button, art-railnav, art-header) > a:active { text-decoration-thickness: 0.18em; }
+  a:not(.button):active { text-decoration-thickness: 0.18em; }
 
-  :focus-visible:not(art-button > *, art-railnav > *, art-header > *) {
+  :focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 3px;
     border-radius: 2px;
@@ -115,25 +115,11 @@
   }
   input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); inline-size: 1.15em; block-size: 1.15em; }
 
-  /* Light-DOM defaults for components */
-  art-canvas :is(h2, h3) a { color: var(--ink); text-decoration: none; }
-  @media (hover: hover) and (pointer: fine) {
-    art-canvas:hover :is(h2, h3) a { text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
-  }
-  art-canvas:active :is(h2, h3) a { text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
-  art-tape:not(:defined) { background: var(--tape); color: var(--on-tape); padding: 0.2em 0.7em; font-size: var(--step--1); }
-  art-railnav:not(:defined) > a { display: block; padding: var(--space-2) 0; }
-  art-header:not(:defined) {
-    position: sticky; inset-block-start: 0; z-index: 30;
-    display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6);
-    padding: var(--space-3) max(var(--gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-  }
-  art-header:not(:defined) > a { color: var(--ink); }
   /* A link to a section lands that section's top edge right under the sticky header: no strip
      of the section before it, and the section's own top padding is all the room the title needs
      under the drips. */
-  html:has(art-header) { scroll-padding-block-start: var(--art-header-height, 3.5rem); }
-  html:has(art-header) [data-paint]:target { scroll-margin-block-start: 0; }
+  html:has(.header) { scroll-padding-block-start: var(--header-height, 3.5rem); }
+  html:has(.header) [data-paint]:target { scroll-margin-block-start: 0; }
 }
 
 @layer gesso.utilities {

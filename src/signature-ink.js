@@ -1,6 +1,6 @@
 // Made by scripts/build-signature.mjs from design-kit/fonts/Kristi-Regular.ttf. Don't edit by hand.
 // The signature as outlines, in the font's units with the baseline at y = 0, so that
-// <art-signature> paints the same hand whether or not the font has arrived.
+// the signature is the same hand whether or not the font has arrived.
 //
 // Kristi is by Birgit Pulk, under the SIL Open Font License (design-kit/fonts/OFL-Kristi.txt).
 export const ink = {
