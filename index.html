@@ -1045,7 +1045,7 @@ const stop = paintGitflow(document.querySelector('.gitflow'), { seed: 'gesso', n
         </div>
 
         <h3 id="artui-dialog">Dialog</h3>
-        <p>Gesso's <code>.dialog</code>: the one card, lifted, on a darkened page. With <code>alert</code> it asks before something that can't be undone, and only its buttons close it.</p>
+        <p>Gesso's <code>.dialog</code>: the one card, lifted, on a darkened page. With <code>alert</code> it asks before something that can't be undone, and only its buttons close it. With <code>drawer</code> it comes up from the bottom of a narrow screen, with buttons as wide as the screen; on a wide one it is the same dialog.</p>
         <div class="demo" data-code>
           <artui-button><button data-variant="secondary" type="button" commandfor="ad-title" command="show-modal">Rename the sketch</button></artui-button>
           <artui-dialog>
@@ -1060,6 +1060,17 @@ const stop = paintGitflow(document.querySelector('.gitflow'), { seed: 'gesso', n
               <form method="dialog" class="actions">
                 <artui-button><button type="submit" data-variant="secondary" value="keep">Keep the old name</button></artui-button>
                 <artui-button><button type="submit" value="rename">Rename</button></artui-button>
+              </form>
+            </dialog>
+          </artui-dialog>
+          <artui-button><button data-variant="secondary" type="button" commandfor="ad-drawer" command="show-modal">Lend the sketch</button></artui-button>
+          <artui-dialog drawer>
+            <dialog id="ad-drawer">
+              <h2>Lend this sketch?</h2>
+              <p data-artui-description>It hangs in the reading room until the end of the month.</p>
+              <form method="dialog" class="actions">
+                <artui-button><button type="submit" data-variant="secondary" value="keep" autofocus>Keep it here</button></artui-button>
+                <artui-button><button type="submit" value="lend">Lend the sketch</button></artui-button>
               </form>
             </dialog>
           </artui-dialog>
@@ -1743,7 +1754,7 @@ const stop = paintGitflow(document.querySelector('.gitflow'), { seed: 'gesso', n
         </div>
 
         <h3 id="artui-toast">Toast</h3>
-        <p>The one card, lifted, with a bar at its start in the colour of the message. Its buttons are 44px with a mouse too.</p>
+        <p>The one card, lifted: one row, with an icon in the colour of the message and a bar in that colour that shrinks until the toast leaves. Its buttons are 44px with a mouse too.</p>
         <div class="demo" data-code>
           <artui-button><button data-variant="secondary" type="button" id="at-save">Save the sketch</button></artui-button>
           <artui-button><button data-variant="quiet" type="button" id="at-send">Send it to the printer</button></artui-button>
