@@ -770,6 +770,36 @@ artui-dialog:is(artui-dialog) :where(dialog .artui-dialog-cancel):focus-visible 
   }
 }
 
+/* A drawer on a narrow screen. Its buttons are as wide as it is, one under the other, with what
+   it does first and the way out last. The way out often has the focus as the drawer opens: a
+   fill in the accent would make it a second button that does something, so it gets the wash. */
+@media (max-width: 40rem) {
+  artui-dialog[drawer]:is(artui-dialog) > dialog {
+    padding: var(--space-6);
+    padding-block-end: calc(var(--space-6) + env(safe-area-inset-bottom));
+  }
+
+  artui-dialog[drawer]:is(artui-dialog) > dialog .actions {
+    flex-flow: column-reverse;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+
+  artui-dialog[drawer]:is(artui-dialog) > dialog .actions > artui-button {
+    display: grid;
+  }
+
+  artui-dialog[drawer]:is(artui-dialog) > dialog .actions > artui-button > button,
+  artui-dialog[drawer]:is(artui-dialog) > dialog .actions > .button {
+    justify-content: center;
+  }
+
+  artui-dialog[drawer]:is(artui-dialog) > dialog .actions > artui-button:has(> button[data-variant='secondary']) {
+    --button-fill: var(--accent-wash);
+    --button-ink-fill: var(--accent);
+  }
+}
+
 /* ── Disclosure: <artui-disclosure> ────────────────────────────────────────── */
 
 /* The content is clipped while it slides, so the room around it has to hold Gesso's focus
@@ -1995,29 +2025,31 @@ artui-tabs:is(artui-tabs) > [role="tabpanel"]:focus-visible {
 /* ── Toast: <artui-toaster> ────────────────────────────────────────────────── */
 
 artui-toaster:is(artui-toaster) {
+  --artui-toast-max-inline-size: 36rem;
   --artui-toast-font-size: var(--step--1);
   --artui-toast-description-font-size: var(--step--1);
   --artui-toast-button-font-size: var(--step--1);
 }
 
-/* The one card, lifted. Its outline goes, but not at the start: there the edge is the bar in
-   the colour of the message, as wide as the one on a .form-message.
-   --_row is the height artui centres the icon and the title on, that of the buttons. It makes
-   both 44px on a touch screen only; here they are 44px everywhere. */
+/* The one card, lifted: one row, with everything centred on it, and as wide as its words up to
+   36rem. The icon carries the colour of the message, and so does the bar that shows the time
+   left. --_row is the height artui lines the text up on: one line, as the row centres it. */
 artui-toaster:is(artui-toaster)::part(toast) {
-  --_row: 2.75rem;
+  --_row: 1lh;
+  align-items: center;
   gap: var(--space-3);
   padding: var(--space-2);
-  padding-inline-start: var(--space-3);
-  border-block-color: transparent;
-  border-inline-end-color: transparent;
-  border-inline-start-width: 4px;
-  border-radius: var(--radius-canvas);
+  padding-inline-start: var(--space-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-chip);
   box-shadow: var(--shadow-card), var(--shadow-lifted);
 }
 
 artui-toaster:is(artui-toaster)::part(title) {
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-medium);
+  /* an opening quote stays in the card */
+  hanging-punctuation: none;
+  text-wrap: pretty;
 }
 
 artui-toaster:is(artui-toaster)::part(action),
@@ -2028,11 +2060,19 @@ artui-toaster:is(artui-toaster)::part(close) {
   outline-offset: 3px;
 }
 
-/* The action is the way out of the message: a label in the accent, on its wash. */
+/* The action is the way out of the message: a label in the accent, with its wash under a
+   pointer. */
 artui-toaster:is(artui-toaster)::part(action) {
   padding-inline: var(--space-3);
+  background: none;
   color: var(--accent);
   font-weight: var(--weight-bold);
+}
+
+@media (hover: hover) {
+  artui-toaster:is(artui-toaster)::part(action):hover {
+    background: var(--accent-wash);
+  }
 }
 
 /* ── Tooltip: <artui-tooltip> ──────────────────────────────────────────────── */
