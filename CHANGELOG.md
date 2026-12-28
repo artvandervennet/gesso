@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.1
+
+### Patch Changes
+
+- 45bd6a6: A secondary button keeps its label in Firefox when it fills. Firefox drew the new ink over the whole button on hover and on keyboard focus, so the button turned into one dark or light block with no words on it. There the paint is now the coat the other buttons have, behind the letters.
+
 ## 2.1.0
 
 ### Minor Changes
